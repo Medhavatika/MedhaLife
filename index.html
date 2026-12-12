@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedhaSkill | Learn Skills. Build Your Future.</title>
+  <meta name="description" content="MedhaSkill is a modern ITI skill-development platform offering interactive learning modules, virtual labs, and bilingual technical education in English and Hindi.">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="assets/logo/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/logo/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/logo/apple-touch-icon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/responsive.css?v=5">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo" aria-label="MedhaSkill Home">
+        <img src="assets/logo/medhaskill-logo.png" alt="MedhaSkill Logo">
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link active" data-i18n="nav_home">Home</a>
+        <a href="courses.html" class="nav-link" data-i18n="nav_courses">Courses</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="hi">हिंदी</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="courses.html" class="btn btn-primary btn-sm" data-i18n="nav_cta">Explore Courses</a>
+        <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Immersive Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-badge" data-i18n="hero_badge">ITI SKILL DEVELOPMENT PROGRAM</span>
+          <h1 class="hero-title">
+            <span data-i18n="hero_title_fixed">कौशल सीखें।</span>
+            <span class="typewriter-wrap"><span id="heroTypewriter">अपना भविष्य बनाएं।</span><span class="typewriter-cursor" aria-hidden="true">|</span></span>
+          </h1>
+          <p class="hero-desc" data-i18n="hero_desc_v2">
+            Where technical knowledge meets practical learning. Explore ITI trades, interactive learning modules and skill-building experiences designed to prepare you for the real world.
+          </p>
+          <div class="hero-ctas">
+            <a href="courses.html" class="btn btn-primary" data-i18n="hero_cta_primary">Explore Courses →</a>
+            <a href="#learning-experience" class="btn btn-secondary" data-i18n="hero_cta_secondary_v2">Discover Learning Experience</a>
+          </div>
+          <div class="hero-trust">
+            <span class="hero-trust-dot"></span>
+            <span data-i18n="hero_trust">Practical ITI learning &amp; career readiness in English and Hindi</span>
+          </div>
+
+          <div class="hero-mini-grid">
+            <a href="courses.html?trade=Electrician" class="hero-mini-card">⚡ <span data-i18n="cat_electrician">Electrician</span></a>
+            <a href="courses.html?trade=Diesel%20Mechanic" class="hero-mini-card">🔧 <span data-i18n="cat_diesel">Diesel Mechanic</span></a>
+            <a href="courses.html?trade=Food%20Production" class="hero-mini-card">🍳 <span data-i18n="cat_food">Food Production</span></a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-geo-shape"></div>
+          <div class="hero-float-card hero-float-top float-element">
+            <div class="float-icon teal">🔬</div>
+            <div class="float-text">
+              <strong data-i18n="hero_float_1_title">Interactive Virtual Labs</strong>
+              <span data-i18n="hero_float_1_sub">Hands-on technical simulations</span>
+            </div>
+          </div>
+
+          <div class="hero-card-main">
+            <img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=80" alt="Technical student learning with laptop in industrial workshop">
+            <div class="hero-progress-pill">
+              <div class="hero-progress-top">
+                <span data-i18n="hero_prog_label">Interactive Module Readiness</span>
+                <span>EN | हिंदी</span>
+              </div>
+              <div class="hero-progress-track">
+                <div class="hero-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-float-card hero-float-bottom float-element">
+            <div class="float-icon orange">📚</div>
+            <div class="float-text">
+              <strong data-i18n="hero_float_2_title">8 ITI Modules Ready</strong>
+              <span data-i18n="hero_float_2_sub">Bilingual notes &amp; quizzes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Platform Introduction / Storytelling -->
+    <section class="section section-white">
+      <div class="container split-grid">
+        <div class="split-media reveal-left">
+          <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80" alt="Vocational and technical training environment" loading="lazy">
+        </div>
+        <div class="reveal-right reveal-delay-1">
+          <span class="section-label" data-i18n="story_intro_label">OUR PURPOSE</span>
+          <h2 data-i18n="story_intro_title">More Than Just Online Learning.</h2>
+          <p style="font-weight: 600; color: var(--teal); margin-top: 8px;" data-i18n="story_intro_sub">
+            We are building a smarter way to develop technical skills.
+          </p>
+          <p style="color: var(--text-secondary); margin-top: 14px;" data-i18n="story_intro_p1">
+            MedhaSkill simplifies technical education by combining clear theoretical explanations with interactive visual learning in both English and Hindi.
+          </p>
+          <p style="color: var(--text-secondary); margin-top: 12px;" data-i18n="story_intro_p2">
+            Our goal is to help ITI learners build genuine confidence in core engineering and vocational concepts before stepping into the workshop.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Why MedhaSkill? (Editorial Comparison) -->
+    <section class="section section-teal-tint">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="why_label">WHY MEDHASKILL</span>
+          <h2 data-i18n="why_title">Rethinking the Way Technical Skills Are Learned.</h2>
+        </div>
+
+        <div class="comparison-grid">
+          <div class="compare-card compare-traditional reveal">
+            <span class="compare-badge" data-i18n="compare_trad_badge">Traditional Approach</span>
+            <h3 data-i18n="compare_trad_title">Conventional Learning Challenges</h3>
+            <ul class="compare-list">
+              <li><span>•</span><span data-i18n="compare_trad_1">Heavy dependence on textbook theory</span></li>
+              <li><span>•</span><span data-i18n="compare_trad_2">Limited opportunities for interactive practice</span></li>
+              <li><span>•</span><span data-i18n="compare_trad_3">Difficulty visualising complex mechanical &amp; electrical concepts</span></li>
+              <li><span>•</span><span data-i18n="compare_trad_4">Learning resources scattered across multiple platforms</span></li>
+            </ul>
+          </div>
+
+          <div class="compare-card compare-medhaskill reveal reveal-delay-1">
+            <span class="compare-badge" data-i18n="compare_ms_badge">The MedhaSkill Approach</span>
+            <h3 data-i18n="compare_ms_title">Structured, Interactive &amp; Bilingual</h3>
+            <ul class="compare-list">
+              <li><span>✓</span><span data-i18n="compare_ms_1">Structured digital learning modules</span></li>
+              <li><span>✓</span><span data-i18n="compare_ms_2">Interactive visual explanations</span></li>
+              <li><span>✓</span><span data-i18n="compare_ms_3">Practical simulations where available</span></li>
+              <li><span>✓</span><span data-i18n="compare_ms_4">Accessible bilingual resources in English &amp; Hindi</span></li>
+              <li><span>✓</span><span data-i18n="compare_ms_5">Organised learning materials &amp; PDF notes</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Learning Journey (5-Stage Timeline) -->
+    <section class="section section-white" id="how-it-works">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="how_label">LEARNING METHODOLOGY</span>
+          <h2 data-i18n="how_title">Your Journey from Learning to Mastery</h2>
+          <p data-i18n="how_sub">A structured 5-step approach that turns technical theory into real-world confidence.</p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-step reveal">
+            <div class="step-number">01</div>
+            <h3 data-i18n="step_1_title">Discover</h3>
+            <p data-i18n="step_1_desc">Explore real-life problems and visual examples.</p>
+          </div>
+          <div class="timeline-step reveal reveal-delay-1">
+            <div class="step-number">02</div>
+            <h3 data-i18n="step_2_title">Learn</h3>
+            <p data-i18n="step_2_desc">Understand concepts through bilingual explanations.</p>
+          </div>
+          <div class="timeline-step reveal reveal-delay-2">
+            <div class="step-number">03</div>
+            <h3 data-i18n="step_3_title">Practise</h3>
+            <p data-i18n="step_3_desc">Use interactive simulations and virtual labs.</p>
+          </div>
+          <div class="timeline-step reveal reveal-delay-3">
+            <div class="step-number">04</div>
+            <h3 data-i18n="step_4_title">Challenge</h3>
+            <p data-i18n="step_4_desc">Test knowledge through quizzes and challenges.</p>
+          </div>
+          <div class="timeline-step reveal reveal-delay-4">
+            <div class="step-number">05</div>
+            <h3 data-i18n="step_5_title">Master</h3>
+            <p data-i18n="step_5_desc">Track progress, earn XP badges and complete modules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Explore the World of ITI Trades (Varied Grid) -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="popular_label">VOCATIONAL TRADES</span>
+          <h2 data-i18n="popular_title">Explore Our Learning Modules</h2>
+          <p data-i18n="popular_sub">Structured ITI trade modules with interactive labs and downloadable PDF notes.</p>
+        </div>
+
+        <div class="trades-varied-grid">
+          <article class="trade-card reveal">
+            <div class="trade-img">
+              <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80" alt="Food Production" loading="lazy">
+              <span class="trade-badge" data-i18n="cat_food">Food Production</span>
+              <span class="trade-parts" data-i18n="badge_part_1_2">Part 1 &amp; Part 2</span>
+            </div>
+            <div class="trade-body">
+              <h3 data-i18n="trade_food_title">Food Production</h3>
+              <p data-i18n="trade_food_desc">Food processing, kitchen hygiene, culinary science, nutrition and professional kitchen management.</p>
+              <a href="courses.html?trade=Food%20Production" class="btn btn-teal btn-sm" data-i18n="btn_explore_course">Explore Course →</a>
+            </div>
+          </article>
+
+          <article class="trade-card reveal reveal-delay-1">
+            <div class="trade-img">
+              <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80" alt="Diesel Mechanic" loading="lazy">
+              <span class="trade-badge" data-i18n="cat_diesel">Diesel Mechanic</span>
+              <span class="trade-parts" data-i18n="badge_part_1_2">Part 1 &amp; Part 2</span>
+            </div>
+            <div class="trade-body">
+              <h3 data-i18n="trade_diesel_title">Diesel Mechanic</h3>
+              <p data-i18n="trade_diesel_desc">Diesel engine principles, combustion cycles, fuel injection, turbochargers and troubleshooting.</p>
+              <a href="courses.html?trade=Diesel%20Mechanic" class="btn btn-teal btn-sm" data-i18n="btn_explore_course">Explore Course →</a>
+            </div>
+          </article>
+
+          <article class="trade-card reveal">
+            <div class="trade-img">
+              <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80" alt="Electrician" loading="lazy">
+              <span class="trade-badge" data-i18n="cat_electrician">Electrician</span>
+              <span class="trade-parts" data-i18n="badge_part_1_2">Part 1 &amp; Part 2</span>
+            </div>
+            <div class="trade-body">
+              <h3 data-i18n="trade_elec_title">Electrician</h3>
+              <p data-i18n="trade_elec_desc">Electrical safety, circuit principles, wiring practices, motor control and transformers.</p>
+              <a href="courses.html?trade=Electrician" class="btn btn-teal btn-sm" data-i18n="btn_explore_course">Explore Course →</a>
+            </div>
+          </article>
+
+          <article class="trade-card reveal reveal-delay-1">
+            <div class="trade-img">
+              <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80" alt="Fitter" loading="lazy">
+              <span class="trade-badge" data-i18n="cat_fitter">Fitter</span>
+              <span class="trade-parts" data-i18n="badge_skill_lab">Skill Lab</span>
+            </div>
+            <div class="trade-body">
+              <h3 data-i18n="trade_fitter_title">Fitter</h3>
+              <p data-i18n="trade_fitter_desc">Precision measuring instruments, bench fitting, filing, marking and metal assembly.</p>
+              <a href="courses.html?trade=Fitter" class="btn btn-teal btn-sm" data-i18n="btn_explore_course">Explore Course →</a>
+            </div>
+          </article>
+
+          <article class="trade-card reveal reveal-delay-2">
+            <div class="trade-img">
+              <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=800&q=80" alt="Turner" loading="lazy">
+              <span class="trade-badge" data-i18n="cat_turner">Turner</span>
+              <span class="trade-parts" data-i18n="badge_skill_lab">Skill Lab</span>
+            </div>
+            <div class="trade-body">
+              <h3 data-i18n="trade_turner_title">Turner</h3>
+              <p data-i18n="trade_turner_desc">Lathe machine operations, turning, facing, threading and precision cylindrical machining.</p>
+              <a href="courses.html?trade=Turner" class="btn btn-teal btn-sm" data-i18n="btn_explore_course">Explore Course →</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-cta-center">
+          <a href="courses.html" class="btn btn-primary" data-i18n="btn_view_all_courses">View All Courses →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Skills That Matter (6 Competencies) -->
+    <section class="section section-navy">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="comp_label">SKILLS THAT MATTER</span>
+          <h2 data-i18n="comp_title">Build More Than Technical Knowledge.</h2>
+        </div>
+
+        <div class="competencies-grid">
+          <div class="competency-card reveal">
+            <div class="competency-icon">⚙️</div>
+            <div>
+              <h3 data-i18n="comp_1_t">Technical Understanding</h3>
+              <p data-i18n="comp_1_d">Grasp core trade principles and how tools and machines operate.</p>
+            </div>
+          </div>
+          <div class="competency-card reveal reveal-delay-1">
+            <div class="competency-icon">🧩</div>
+            <div>
+              <h3 data-i18n="comp_2_t">Problem Solving</h3>
+              <p data-i18n="comp_2_d">Diagnose faults and reason through real workshop scenarios.</p>
+            </div>
+          </div>
+          <div class="competency-card reveal reveal-delay-2">
+            <div class="competency-icon">🛠️</div>
+            <div>
+              <h3 data-i18n="comp_3_t">Practical Application</h3>
+              <p data-i18n="comp_3_d">Connect classroom concepts with hands-on trade procedures.</p>
+            </div>
+          </div>
+          <div class="competency-card reveal">
+            <div class="competency-icon">📊</div>
+            <div>
+              <h3 data-i18n="comp_4_t">Analytical Thinking</h3>
+              <p data-i18n="comp_4_d">Interpret technical diagrams, circuits, and measurements.</p>
+            </div>
+          </div>
+          <div class="competency-card reveal reveal-delay-1">
+            <div class="competency-icon">🦺</div>
+            <div>
+              <h3 data-i18n="comp_5_t">Workplace Safety Awareness</h3>
+              <p data-i18n="comp_5_d">Follow essential workshop and electrical safety practices.</p>
+            </div>
+          </div>
+          <div class="competency-card reveal reveal-delay-2">
+            <div class="competency-icon">📖</div>
+            <div>
+              <h3 data-i18n="comp_6_t">Independent Learning</h3>
+              <p data-i18n="comp_6_d">Learn at your own pace with structured bilingual modules.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Beyond Theory. Into Practice. -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="beyond_label">BEYOND THEORY</span>
+          <h2 data-i18n="beyond_title">See It. Understand It. Practise It.</h2>
+        </div>
+
+        <div class="story-rows">
+          <div class="story-row reveal">
+            <div class="story-media">
+              <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80" alt="Electrical wiring and diesel engine systems" loading="lazy">
+            </div>
+            <div class="story-content">
+              <h3 data-i18n="beyond_1_t">Electrical &amp; Mechanical Systems</h3>
+              <p data-i18n="beyond_1_d">Visualise wiring practices, circuit principles, and diesel engine components clearly through structured visual guides.</p>
+            </div>
+          </div>
+
+          <div class="story-row reverse reveal">
+            <div class="story-media">
+              <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=900&q=80" alt="Lathe machining and precision fitting tools" loading="lazy">
+            </div>
+            <div class="story-content">
+              <h3 data-i18n="beyond_2_t">Workshop Tools, Machining &amp; Culinary Craft</h3>
+              <p data-i18n="beyond_2_d">From precision fitting and lathe machining to professional kitchen hygiene, explore real trade environments.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: Inside the MedhaSkill Learning Experience -->
+    <section class="section section-white" id="learning-experience">
+      <div class="container split-grid">
+        <div class="reveal">
+          <span class="section-label" data-i18n="access_label">UNIFIED LEARNING SPACE</span>
+          <h2 data-i18n="access_title">Everything You Need in One Learning Space</h2>
+          <p style="color: var(--text-secondary); margin-top: 14px; margin-bottom: 24px;" data-i18n="access_desc">
+            Learners can directly access available ITI modules, interactive simulations, AI learning tools and progress analytics from one clean workspace.
+          </p>
+          <a href="courses.html" class="btn btn-primary" data-i18n="cta_btn">Explore All Courses →</a>
+        </div>
+
+        <div class="dashboard-preview reveal reveal-delay-1">
+          <div class="dash-header">
+            <strong data-i18n="dash_title">MedhaSkill Learning Workspace</strong>
+            <span class="trade-parts" style="position: static;" data-i18n="dash_status">Active</span>
+          </div>
+          <div class="dash-stats">
+            <div class="dash-stat-box">
+              <strong class="stat-counter" data-target="8" data-i18n="dash_stat_1">8</strong>
+              <span data-i18n="dash_stat_1_lbl">ITI Modules</span>
+            </div>
+            <div class="dash-stat-box">
+              <strong class="stat-counter" data-target="5" data-i18n="dash_stat_2">5</strong>
+              <span data-i18n="dash_stat_2_lbl">Core Trades</span>
+            </div>
+            <div class="dash-stat-box">
+              <strong class="stat-counter" data-target="2" data-i18n="dash_stat_3">2</strong>
+              <span data-i18n="dash_stat_3_lbl">Languages</span>
+            </div>
+          </div>
+          <div class="dash-bar-row">
+            <div class="dash-bar-label">
+              <span data-i18n="dash_bar_1">Interactive Simulations</span>
+              <span>100%</span>
+            </div>
+            <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 100%;"></div></div>
+          </div>
+          <div class="dash-bar-row">
+            <div class="dash-bar-label">
+              <span data-i18n="dash_bar_2">Bilingual Study Notes (PDF)</span>
+              <span>100%</span>
+            </div>
+            <div class="dash-bar-track"><div class="dash-bar-fill" style="width: 100%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Learning Resources -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="res_label">LEARNING RESOURCES</span>
+          <h2 data-i18n="res_title">Your Learning Resources, All in One Place.</h2>
+        </div>
+
+        <div class="resources-grid">
+          <div class="resource-card reveal">
+            <div class="resource-icon">💻</div>
+            <h3 data-i18n="res_1_t">Course Modules</h3>
+            <p data-i18n="res_1_d">8 structured ITI trade modules ready to launch.</p>
+          </div>
+          <div class="resource-card reveal reveal-delay-1">
+            <div class="resource-icon">📄</div>
+            <h3 data-i18n="res_2_t">PDF Notes</h3>
+            <p data-i18n="res_2_d">Downloadable study notes for every available module.</p>
+          </div>
+          <div class="resource-card reveal reveal-delay-2">
+            <div class="resource-icon">🧪</div>
+            <h3 data-i18n="res_3_t">Interactive Experiences</h3>
+            <p data-i18n="res_3_d">Visual simulations and guided explanations.</p>
+          </div>
+          <div class="resource-card reveal reveal-delay-3">
+            <div class="resource-icon">✅</div>
+            <h3 data-i18n="res_4_t">Practice Quizzes</h3>
+            <p data-i18n="res_4_d">Self-assessment quizzes inside learning modules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Frequently Asked Questions -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="faq_label">FREQUENTLY ASKED QUESTIONS</span>
+          <h2 data-i18n="faq_title">Everything You Need to Know</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_1_q">What is MedhaSkill?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_1_a">
+              MedhaSkill is an ITI skill-development learning platform offering structured trade modules, interactive learning experiences, and bilingual study notes.
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_2_q">Which ITI trades are available?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_2_a">
+              Currently, MedhaSkill offers modules for Food Production, Diesel Mechanic, Electrician, Fitter, and Turner.
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_3_q">Are courses divided into Part 1 and Part 2?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_3_a">
+              Yes, Food Production, Diesel Mechanic, and Electrician have both Part 1 and Part 2 modules. Fitter and Turner are available as dedicated Skill Lab modules.
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_4_q">Can I access learning materials in Hindi?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_4_a">
+              Yes! You can switch between English and Hindi anytime using the EN | हिंदी switcher in the navigation bar.
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_5_q">Are PDF notes available?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_5_a">
+              Yes, downloadable PDF notes are available for all eight course modules directly from the Courses page.
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_6_q">Can I learn using a mobile phone?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_6_a">
+              Yes, MedhaSkill is fully responsive and works smoothly on mobile phones, tablets, and desktop computers.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Final CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner reveal">
+          <h2 data-i18n="cta_title">Ready to Build Your Future?</h2>
+          <p data-i18n="cta_desc">Start exploring technical skills and take the next step in your learning journey.</p>
+          <a href="courses.html" class="btn btn-primary" data-i18n="cta_btn">Explore All Courses →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 12: Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">
+            <img src="assets/logo/medhaskill-logo.png" alt="MedhaSkill Logo">
+          </div>
+          <p class="footer-desc" data-i18n="footer_desc">
+            A modern ITI skill-development platform empowering learners with interactive modules, virtual labs, and bilingual technical education.
+          </p>
+        </div>
+
+        <div>
+          <h4 data-i18n="footer_platform">Platform</h4>
+          <ul class="footer-links">
+            <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+            <li><a href="courses.html" data-i18n="nav_courses">Courses</a></li>
+            <li><a href="https://medhaskill.vercel.app/about.html" data-i18n="nav_about">About</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 data-i18n="footer_resources">Resources</h4>
+          <ul class="footer-links">
+            <li><a href="courses.html?trade=Food%20Production" data-i18n="cat_food">Food Production</a></li>
+            <li><a href="courses.html?trade=Diesel%20Mechanic" data-i18n="cat_diesel">Diesel Mechanic</a></li>
+            <li><a href="courses.html?trade=Electrician" data-i18n="cat_electrician">Electrician</a></li>
+            <li><a href="courses.html?trade=Fitter" data-i18n="cat_fitter">Fitter</a></li>
+            <li><a href="courses.html?trade=Turner" data-i18n="cat_turner">Turner</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer_copyright">© 2026 MedhaSkill. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="https://medhaskill.vercel.app/index.html#" data-i18n="footer_privacy">Privacy Policy</a>
+          <a href="https://medhaskill.vercel.app/index.html#" data-i18n="footer_terms">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/language.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

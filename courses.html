@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses | MedhaSkill</title>
+  <meta name="description" content="Explore structured ITI learning modules on MedhaSkill including Food Production, Diesel Mechanic, Electrician, Fitter, and Turner.">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="assets/logo/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/logo/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/logo/apple-touch-icon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/courses.css?v=5">
+  <link rel="stylesheet" href="css/responsive.css?v=5">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo" aria-label="MedhaSkill Home">
+        <img src="assets/logo/medhaskill-logo.png" alt="MedhaSkill Logo">
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="courses.html" class="nav-link active" data-i18n="nav_courses">Courses</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="hi">हिंदी</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="courses.html" class="btn btn-primary btn-sm" data-i18n="nav_cta">Explore Courses</a>
+        <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Course Hero -->
+    <section class="courses-hero">
+      <div class="container courses-hero-inner">
+        <span class="section-label" data-i18n="courses_hero_label">EXPLORE LEARNING MODULES</span>
+        <h1 data-i18n="courses_hero_title">Discover Your Path to Technical Excellence.</h1>
+        <p data-i18n="courses_hero_desc">
+          Explore structured ITI learning modules, understand technical concepts and develop practical knowledge across multiple trades.
+        </p>
+
+        <div class="search-bar-wrap">
+          <span aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="courseSearchInput"
+            placeholder="Search courses by name or topic..."
+            data-i18n-placeholder="search_placeholder"
+            aria-label="Search courses"
+          >
+        </div>
+
+        <div class="search-count-pill">
+          <strong id="totalModulesCount">8</strong>
+          <span data-i18n="modules_available_suffix">Modules Available</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Explore Trade Categories (Visual Thumbnails + Filter Bar) -->
+    <section class="filters-section" aria-label="Course Filters">
+      <div class="container">
+        <div class="cat-thumb-grid">
+          <button type="button" class="cat-thumb-card" data-category="Food Production">
+            <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80" alt="Food Production">
+            <span class="cat-thumb-label" data-i18n="cat_food">Food Production</span>
+          </button>
+          <button type="button" class="cat-thumb-card" data-category="Diesel Mechanic">
+            <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=600&q=80" alt="Diesel Mechanic">
+            <span class="cat-thumb-label" data-i18n="cat_diesel">Diesel Mechanic</span>
+          </button>
+          <button type="button" class="cat-thumb-card" data-category="Electrician">
+            <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80" alt="Electrician">
+            <span class="cat-thumb-label" data-i18n="cat_electrician">Electrician</span>
+          </button>
+          <button type="button" class="cat-thumb-card" data-category="Fitter">
+            <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80" alt="Fitter">
+            <span class="cat-thumb-label" data-i18n="cat_fitter">Fitter</span>
+          </button>
+          <button type="button" class="cat-thumb-card" data-category="Turner">
+            <img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=600&q=80" alt="Turner">
+            <span class="cat-thumb-label" data-i18n="cat_turner">Turner</span>
+          </button>
+        </div>
+
+        <div class="filters-bar">
+          <div class="category-pills" role="group" aria-label="Trade Categories">
+            <button type="button" class="filter-pill active" data-category="All" data-i18n="cat_all">All Courses</button>
+            <button type="button" class="filter-pill" data-category="Food Production" data-i18n="cat_food">Food Production</button>
+            <button type="button" class="filter-pill" data-category="Diesel Mechanic" data-i18n="cat_diesel">Diesel Mechanic</button>
+            <button type="button" class="filter-pill" data-category="Electrician" data-i18n="cat_electrician">Electrician</button>
+            <button type="button" class="filter-pill" data-category="Fitter" data-i18n="cat_fitter">Fitter</button>
+            <button type="button" class="filter-pill" data-category="Turner" data-i18n="cat_turner">Turner</button>
+          </div>
+
+          <div class="filter-controls-right">
+            <select id="partFilterSelect" class="part-select" aria-label="Filter by Part">
+              <option value="All" data-i18n="part_all">All Parts</option>
+              <option value="1" data-i18n="part_1">Part 1</option>
+              <option value="2" data-i18n="part_2">Part 2</option>
+            </select>
+            <button type="button" id="clearFiltersBtn" class="clear-filters-btn" data-i18n="clear_filters">Clear Filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Complete Course Library -->
+    <section class="courses-grid-section">
+      <div class="container">
+        <div class="courses-grid" id="coursesGrid"></div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-state-icon">📭</div>
+          <h3 data-i18n="empty_title">No courses found.</h3>
+          <p data-i18n="empty_desc">Try adjusting your search or filter criteria to find what you are looking for.</p>
+          <button type="button" id="emptyClearBtn" class="btn btn-primary btn-sm" data-i18n="clear_filters">Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Compare Learning Pathways -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="pathway_label">LEARNING PATHWAY</span>
+          <h2 data-i18n="pathway_title">Compare Learning Pathways</h2>
+        </div>
+
+        <div class="pathway-grid">
+          <div class="pathway-step reveal">
+            <span class="pathway-num">01</span>
+            <h3 data-i18n="path_1_t">Part 1: Build Foundations</h3>
+            <p data-i18n="path_1_d">Master core safety, basic principles, and fundamental tools.</p>
+          </div>
+          <div class="pathway-step reveal reveal-delay-1">
+            <span class="pathway-num">02</span>
+            <h3 data-i18n="path_2_t">Structured Practice</h3>
+            <p data-i18n="path_2_d">Reinforce concepts with visual explanations and PDF notes.</p>
+          </div>
+          <div class="pathway-step reveal reveal-delay-2">
+            <span class="pathway-num">03</span>
+            <h3 data-i18n="path_3_t">Part 2: Advanced Understanding</h3>
+            <p data-i18n="path_3_d">Dive deeper into complex systems, troubleshooting, and operations.</p>
+          </div>
+          <div class="pathway-step reveal reveal-delay-3">
+            <span class="pathway-num">04</span>
+            <h3 data-i18n="path_4_t">Skill Lab Mastery</h3>
+            <p data-i18n="path_4_d">Apply your knowledge in dedicated Fitter and Turner Skill Labs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: What You Will Explore -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="gallery_label">WHAT YOU WILL EXPLORE</span>
+          <h2 data-i18n="gallery_title">Inside the Technical Content</h2>
+        </div>
+
+        <div class="gallery-grid">
+          <div class="gallery-card reveal">
+            <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=700&q=80" alt="Electrical Systems" loading="lazy">
+            <div class="gallery-caption" data-i18n="cat_electrician">Electrician</div>
+          </div>
+          <div class="gallery-card reveal reveal-delay-1">
+            <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=700&q=80" alt="Mechanical Components" loading="lazy">
+            <div class="gallery-caption" data-i18n="cat_diesel">Diesel Mechanic</div>
+          </div>
+          <div class="gallery-card reveal reveal-delay-2">
+            <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=700&q=80" alt="Food Production" loading="lazy">
+            <div class="gallery-caption" data-i18n="cat_food">Food Production</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Course Discovery FAQ -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label" data-i18n="faq_label">FREQUENTLY ASKED QUESTIONS</span>
+          <h2 data-i18n="faq_title">Everything You Need to Know</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_3_q">Are courses divided into Part 1 and Part 2?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_3_a">
+              Yes, Food Production, Diesel Mechanic, and Electrician have both Part 1 and Part 2 modules. Fitter and Turner are available as dedicated Skill Lab modules.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_5_q">Are PDF notes available?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_5_a">
+              Yes, downloadable PDF notes are available for all eight course modules directly from the Courses page.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span data-i18n="faq_4_q">Can I access learning materials in Hindi?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer" data-i18n="faq_4_a">
+              Yes! You can switch between English and Hindi anytime using the EN | हिंदी switcher in the navigation bar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Final CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner reveal" style="padding: 44px 32px;">
+          <h2 data-i18n="courses_cta_title">Need Help Choosing a Module?</h2>
+          <p data-i18n="courses_cta_desc">Start with Part 1 of any trade to build strong fundamentals before advancing.</p>
+          <a href="#coursesGrid" class="btn btn-primary" data-i18n="nav_cta">Explore Courses</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">
+            <img src="assets/logo/medhaskill-logo.png" alt="MedhaSkill Logo">
+          </div>
+          <p class="footer-desc" data-i18n="footer_desc">
+            A modern ITI skill-development platform empowering learners with interactive modules, virtual labs, and bilingual technical education.
+          </p>
+        </div>
+
+        <div>
+          <h4 data-i18n="footer_platform">Platform</h4>
+          <ul class="footer-links">
+            <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+            <li><a href="courses.html" data-i18n="nav_courses">Courses</a></li>
+            <li><a href="https://medhaskill.vercel.app/about.html" data-i18n="nav_about">About</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 data-i18n="footer_resources">Resources</h4>
+          <ul class="footer-links">
+            <li><a href="courses.html?trade=Food%20Production" data-i18n="cat_food">Food Production</a></li>
+            <li><a href="courses.html?trade=Diesel%20Mechanic" data-i18n="cat_diesel">Diesel Mechanic</a></li>
+            <li><a href="courses.html?trade=Electrician" data-i18n="cat_electrician">Electrician</a></li>
+            <li><a href="courses.html?trade=Fitter" data-i18n="cat_fitter">Fitter</a></li>
+            <li><a href="courses.html?trade=Turner" data-i18n="cat_turner">Turner</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer_copyright">© 2026 MedhaSkill. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="https://medhaskill.vercel.app/index.html#" data-i18n="footer_privacy">Privacy Policy</a>
+          <a href="https://medhaskill.vercel.app/index.html#" data-i18n="footer_terms">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/language.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/courses.js"></script>
+</body>
+</html>
