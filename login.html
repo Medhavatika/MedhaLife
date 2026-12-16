@@ -21,7 +21,7 @@
   <!-- Styles -->
   <link rel="stylesheet" href="css/style.css?v=5">
   <link rel="stylesheet" href="css/responsive.css?v=5">
-  <link rel="stylesheet" href="css/auth.css?v=1">
+  <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
 <body>
   <!-- Navbar -->
@@ -92,6 +92,28 @@
         <p class="auth-sub" data-i18n="auth_signup_sub">Get access to every ITI module and its PDF notes.</p>
 
         <div class="auth-error" role="alert" hidden></div>
+
+        <fieldset class="auth-roles">
+          <legend data-i18n="auth_role_label">I am a</legend>
+          <label class="auth-role">
+            <input type="radio" name="role" value="student" checked>
+            <span data-i18n="role_student">Student</span>
+          </label>
+          <label class="auth-role">
+            <input type="radio" name="role" value="teacher">
+            <span data-i18n="role_teacher">Teacher</span>
+          </label>
+        </fieldset>
+
+        <label class="auth-field" id="teacherField">
+          <span data-i18n="auth_teacher_label">Your teacher</span>
+          <select name="teacherId" required aria-describedby="teacherHint">
+            <option value="" disabled selected data-i18n="auth_teacher_choose">Choose your teacher</option>
+            <option value="none" data-i18n="auth_teacher_none">My teacher is not listed</option>
+          </select>
+          <small id="teacherHint" class="auth-hint" data-i18n="auth_teacher_hint">Your teacher approves your account before you can open modules.</small>
+        </label>
+        <p id="teacherRoleHint" class="auth-hint auth-role-hint" data-i18n="auth_teacher_role_hint" hidden>An administrator approves teacher accounts.</p>
 
         <label class="auth-field">
           <span data-i18n="auth_name">Full name</span>

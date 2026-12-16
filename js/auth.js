@@ -58,6 +58,7 @@ const MedhaAuth = (() => {
       });
     } finally {
       setUser(null);
+      if (window.location.pathname.endsWith('/dashboard.html')) window.location.replace('/');
     }
   }
 
@@ -85,18 +86,22 @@ const MedhaAuth = (() => {
     slot.replaceChildren();
 
     if (currentUser) {
-      const name = document.createElement('span');
-      name.className = 'nav-user';
-      name.textContent = currentUser.name;
-      name.title = currentUser.email;
+      const dashboard = document.createElement('a');
+      dashboard.className = 'btn btn-secondary btn-sm';
+      dashboard.href = '/dashboard.html';
+      dashboard.title = currentUser.name;
+      dashboard.textContent = t('nav_dashboard', 'Dashboard');
+      if (window.location.pathname.endsWith('/dashboard.html')) {
+        dashboard.setAttribute('aria-current', 'page');
+      }
 
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'btn btn-secondary btn-sm';
+      button.className = 'nav-signout';
       button.textContent = t('auth_sign_out', 'Sign out');
       button.addEventListener('click', signOut);
 
-      slot.append(name, button);
+      slot.append(dashboard, button);
     } else if (!window.location.pathname.endsWith('/login.html')) {
       const link = document.createElement('a');
       link.className = 'btn btn-secondary btn-sm';

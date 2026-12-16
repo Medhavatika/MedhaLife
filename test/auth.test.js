@@ -7,12 +7,14 @@ const { openDatabase } = require('../server/db');
 
 let server;
 let baseUrl;
+let db;
 
 const USER = { name: 'Asha Verma', email: 'Asha@Example.com', password: 'correct horse battery' };
 
 before(async () => {
+  db = openDatabase(':memory:');
   const app = createApp({
-    db: openDatabase(':memory:'),
+    db,
     rateLimits: { loginPerEmail: { windowMs: 60_000, max: 3 } },
   });
   await new Promise((resolve) => {
@@ -56,6 +58,8 @@ test('sign-up creates the account and signs the user in', async () => {
   assert.equal(res.status, 201);
   const body = await res.json();
   assert.equal(body.user.email, 'asha@example.com');
+  assert.equal(body.user.role, 'student');
+  assert.equal(body.user.status, 'pending');
   assert.equal(body.user.password_hash, undefined);
 
   const setCookie = res.headers.getSetCookie().join('\n');
@@ -114,8 +118,12 @@ test('course links redirect signed-out users to sign-in', async () => {
   assert.equal(res.headers.get('location'), '/login.html?next=%2Fgo%2Fmodule%2Felectrician-1');
 });
 
-test('course links open for signed-in users', async () => {
+test('course links wait for approval, then open', async () => {
   const cookie = await signIn();
+  const pending = await get('/go/module/electrician-1', cookie);
+  assert.equal(pending.headers.get('location'), '/dashboard.html');
+
+  db.prepare("UPDATE users SET status = 'approved' WHERE email = ?").run('asha@example.com');
   const mod = await get('/go/module/electrician-1', cookie);
   assert.equal(mod.status, 302);
   assert.equal(mod.headers.get('location'), 'https://electrician-skilllab.vercel.app');
@@ -172,6 +180,10 @@ test('only site files are served, never server code or data', async () => {
   for (const path of ['/', '/index.html', '/courses.html', '/login.html', '/js/auth.js', '/css/auth.css']) {
     assert.equal((await get(path)).status, 200, path);
   }
+  const dashboard = await get('/dashboard.html');
+  assert.equal(dashboard.status, 302);
+  assert.equal(dashboard.headers.get('location'), '/login.html?next=%2Fdashboard.html');
+
   for (const path of ['/package.json', '/server/app.js', '/data/medhaskill.db', '/.git/config', '/test/auth.test.js']) {
     assert.equal((await get(path)).status, 404, path);
   }

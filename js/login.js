@@ -4,7 +4,7 @@
 
 (() => {
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const DEFAULT_NEXT = '/courses.html';
+  const DEFAULT_NEXT = '/dashboard.html';
 
   const forms = {
     signin: document.getElementById('signinForm'),
@@ -75,6 +75,7 @@
   // The server still checks everything.
   function validate(mode, data) {
     if (mode === 'signup') {
+      if (data.role === 'student' && !data.teacherId) return 'invalid_teacher';
       const name = data.name.trim();
       if (!name || name.length > 80) return 'invalid_name';
     }
@@ -95,13 +96,19 @@
     showError(form, problem);
     if (problem) return;
 
+    const payload = { ...data };
+    if (mode === 'signup') {
+      const picked = payload.role === 'student' ? payload.teacherId : '';
+      payload.teacherId = picked && picked !== 'none' ? Number(picked) : null;
+    }
+
     setBusy(form, true);
     try {
       const res = await fetch(mode === 'signup' ? '/api/auth/signup' : '/api/auth/login', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         window.location.replace(nextUrl());
@@ -141,6 +148,40 @@
       if (code) showError(form, code);
     });
   });
+
+  // Students choose their teacher; teachers are approved by an admin instead.
+  const teacherField = document.getElementById('teacherField');
+  const teacherSelect = teacherField.querySelector('select');
+  const teacherRoleHint = document.getElementById('teacherRoleHint');
+
+  function syncRoleFields() {
+    const isStudent = forms.signup.elements.role.value === 'student';
+    teacherField.hidden = !isStudent;
+    teacherSelect.disabled = !isStudent;
+    teacherRoleHint.hidden = isStudent;
+  }
+  forms.signup.querySelectorAll('input[name=role]').forEach((radio) => {
+    radio.addEventListener('change', syncRoleFields);
+  });
+  syncRoleFields();
+
+  async function loadTeachers() {
+    try {
+      const res = await fetch('/api/teachers', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const { teachers } = await res.json();
+      const notListed = teacherSelect.querySelector('option[value=none]');
+      for (const teacher of teachers) {
+        const option = document.createElement('option');
+        option.value = String(teacher.id);
+        option.textContent = teacher.name;
+        teacherSelect.insertBefore(option, notListed);
+      }
+    } catch {
+      // "My teacher is not listed" still works; an admin reviews the account.
+    }
+  }
+  loadTeachers();
 
   setMode(window.location.hash === '#signup' ? 'signup' : 'signin');
 

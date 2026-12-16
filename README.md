@@ -17,10 +17,41 @@ npm test
 Opening the HTML files directly, or serving them with a plain static server,
 no longer works: the course list and sign-in need the API.
 
-## Accounts
+### First admin
+
+Admins cannot sign up through the website. Create an account at
+`/login.html`, then promote it from the command line:
+
+```bash
+npm run make-admin -- you@example.com
+```
+
+## Roles and approval
 
 Anyone can browse the home page and the course catalog. Opening a module or
-its PDF notes requires an account.
+its PDF notes needs an **approved** account.
+
+| Role | Signs up as | Approved by | Dashboard (`/dashboard.html`) |
+| --- | --- | --- | --- |
+| Student | Student, picking their teacher from the list of approved teachers (or "not listed") | Their teacher, or an admin | Approval status, courses opened, "continue learning", recent activity |
+| Teacher | Teacher | An admin | Approves or rejects their own students; student activity, per-student activity log, active students per day, most opened courses |
+| Admin | (command line, above) | — | Approves teachers and any student; everyone's status; per-teacher statistics; site-wide charts; moves a student to another teacher |
+
+- Until approved, users can sign in and see their dashboard, but modules and
+  notes stay locked.
+- Approving, rejecting or revoking takes effect on the user's next request;
+  they do not need to sign in again.
+- Teachers only ever see students who chose them. A student with no teacher
+  is approved by an admin, who can also assign them a teacher.
+- **Activity tracked:** sign-up, sign-in, and each module or notes open
+  (through `/go/...`). What a student does inside a module happens on the
+  module's own site and is not tracked.
+- Teacher and admin statistics cover the last 7, 30 or 90 days, counted in
+  the viewer's local days.
+- Accounts created before roles existed become pending students when the
+  database is upgraded; an admin approves them.
+
+## Accounts and security
 
 - **Sign-up and sign-in** are at `/login.html`, in English and Hindi.
 - **Passwords** are hashed with scrypt (OWASP-recommended settings) and a
@@ -31,8 +62,10 @@ its PDF notes requires an account.
   out deletes the session on the server.
 - **Module and notes links** stay on the server. `/api/courses` leaves them
   out, and `/go/module/:id` and `/go/notes/:id` redirect to them only for
-  signed-in users. Signed-out users are sent to sign-in and brought back
-  afterwards.
+  approved users. Signed-out users are sent to sign-in and brought back
+  afterwards; users awaiting approval are sent to their dashboard.
+- **Every dashboard API checks the caller's role on the server.** The pages
+  only display what those APIs return.
 - **Abuse protection:** login attempts are rate-limited per IP and per email,
   sign-ups per IP. A wrong password and an unknown email get the same answer
   in the same time. Cross-site and non-JSON POSTs are refused.
@@ -50,8 +83,13 @@ Data lives in `data/medhaskill.db` (SQLite, git-ignored).
 | `server/auth.js` | Sign-up, sign-in, sign-out, sessions |
 | `server/passwords.js` | Password hashing |
 | `server/courses.js` | Course catalog and the protected `/go` links |
-| `js/auth.js` | Shows who is signed in, sign-in/out buttons |
+| `server/dashboard.js` | Dashboard APIs and who may approve or view whom |
+| `server/activity.js` | Activity log and the statistics queries |
+| `server/db.js` | Schema and numbered migrations |
+| `server/make-admin.js` | Promotes an account to admin |
+| `js/auth.js` | Shows who is signed in; Dashboard and sign-in/out buttons |
 | `js/login.js` | The sign-in and create-account forms |
+| `js/dashboard.js` | Student, teacher and admin dashboards |
 
 ## Configuration
 
@@ -84,4 +122,7 @@ to a shared store such as Redis before scaling out.
   who already has a link can open it directly. Closing that gap needs changes
   to those sites (for example, checking a token from this server).
 - There is no password reset or email verification yet; both need an email
-  service.
+  service. Nobody is emailed when they are approved; they see it on their
+  dashboard.
+- The activity log grows without limit; at large scale, old rows should be
+  archived or summarised.

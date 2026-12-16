@@ -30,14 +30,29 @@ function renderCourses() {
   const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
   const dict = typeof TRANSLATIONS !== 'undefined' ? TRANSLATIONS[lang] : null;
   const hasAuth = typeof MedhaAuth !== 'undefined';
-  const signedIn = hasAuth && Boolean(MedhaAuth.user);
+  const user = hasAuth ? MedhaAuth.user : null;
+  const canOpen = Boolean(user && user.status === 'approved');
   const loginHref = hasAuth ? MedhaAuth.loginUrl() : '/login.html';
+  // Where a locked button leads: sign-in, or the dashboard that explains
+  // who still has to approve the account.
+  const lockedHref = user ? '/dashboard.html' : loginHref;
+  const lockedTitle = dict ? (user ? dict.auth_locked_pending : dict.auth_locked) : '';
 
   const banner = document.getElementById('authBanner');
   if (banner) {
-    banner.hidden = signedIn;
-    const bannerLink = banner.querySelector('a');
-    if (bannerLink) bannerLink.href = loginHref;
+    banner.hidden = canOpen;
+    const text = banner.querySelector('span');
+    const link = banner.querySelector('a');
+    if (dict && text && link) {
+      if (!user) {
+        text.textContent = dict.auth_banner;
+        link.textContent = dict.auth_sign_in;
+      } else {
+        text.textContent = user.status === 'rejected' ? dict.auth_banner_rejected : dict.auth_banner_pending;
+        link.textContent = dict.auth_view_dashboard;
+      }
+      link.href = lockedHref;
+    }
   }
 
   if (!coursesLoaded) return;
@@ -84,12 +99,11 @@ function renderCourses() {
       const openModuleText = dict ? dict.btn_open_module : 'Open Module →';
       const openNotesText = dict ? dict.btn_open_notes : 'Open Notes 📄';
 
-      // Signed out: both buttons lead to sign-in, which returns here afterwards.
       const linkAttrs = (kind) =>
-        signedIn
+        canOpen
           ? `href="/go/${kind}/${encodeURIComponent(course.id)}" target="_blank" rel="noopener noreferrer"`
-          : `href="${loginHref}" title="${dict ? dict.auth_locked : 'Sign in required'}"`;
-      const lock = signedIn ? '' : '🔒 ';
+          : `href="${lockedHref}" title="${lockedTitle}"`;
+      const lock = canOpen ? '' : '🔒 ';
 
       const notesBtn = course.hasNotes
         ? `<a ${linkAttrs('notes')} class="btn btn-secondary">${lock}${openNotesText}</a>`

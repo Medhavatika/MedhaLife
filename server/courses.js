@@ -123,25 +123,35 @@ const PUBLIC_COURSES = COURSES.map(({ moduleUrl, notesUrl, ...publicFields }) =>
   hasNotes: Boolean(notesUrl),
 }));
 
+const COURSE_IDS = COURSES.map((c) => c.id);
+
 function listCourses(req, res) {
   res.json({ courses: PUBLIC_COURSES });
 }
 
-// GET /go/module/:id and /go/notes/:id
-function openCourseLink(req, res) {
-  const { kind, id } = req.params;
-  if (kind !== 'module' && kind !== 'notes') return res.status(404).send('Not found');
+// GET /go/module/:id and /go/notes/:id. Only approved accounts get the
+// link, and every open is recorded for the dashboards.
+function createCourseLinkHandler(activity) {
+  return function openCourseLink(req, res) {
+    const { kind, id } = req.params;
+    if (kind !== 'module' && kind !== 'notes') return res.status(404).send('Not found');
 
-  if (!req.user) {
-    return res.redirect(302, `/login.html?next=${encodeURIComponent(req.originalUrl)}`);
-  }
+    if (!req.user) {
+      return res.redirect(302, `/login.html?next=${encodeURIComponent(req.originalUrl)}`);
+    }
+    if (req.user.status !== 'approved') {
+      // The dashboard explains who still has to approve them.
+      return res.redirect(302, '/dashboard.html');
+    }
 
-  const course = COURSES.find((c) => c.id === id);
-  const target = course && (kind === 'module' ? course.moduleUrl : course.notesUrl);
-  if (!target) return res.status(404).send('Not found');
+    const course = COURSES.find((c) => c.id === id);
+    const target = course && (kind === 'module' ? course.moduleUrl : course.notesUrl);
+    if (!target) return res.status(404).send('Not found');
 
-  res.set('Cache-Control', 'no-store');
-  res.redirect(302, target);
+    activity.log(req.user.id, kind === 'module' ? 'module_open' : 'notes_open', course.id);
+    res.set('Cache-Control', 'no-store');
+    res.redirect(302, target);
+  };
 }
 
-module.exports = { listCourses, openCourseLink };
+module.exports = { COURSE_IDS, listCourses, createCourseLinkHandler };

@@ -13,14 +13,22 @@
   display: none;
 }
 
-.nav-user {
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.nav-auth [aria-current='page'] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.nav-signout {
+  padding: 6px 4px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.nav-signout:hover {
   color: var(--navy);
+  text-decoration: underline;
 }
 
 /* Sign-in page */
@@ -96,6 +104,70 @@
   font-weight: 600;
   font-size: 0.9rem;
   color: var(--navy);
+}
+
+.auth-field[hidden] {
+  display: none;
+}
+
+.auth-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.auth-roles legend {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.auth-role {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.auth-role:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.auth-role input {
+  accent-color: var(--teal);
+}
+
+.auth-role-hint {
+  margin-top: -6px;
+}
+
+.auth-field select {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.auth-field select:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-soft);
 }
 
 .auth-field input {

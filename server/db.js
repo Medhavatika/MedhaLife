@@ -26,6 +26,50 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS sessions_expires_at ON sessions(expires_at);
 `;
 
+// Each entry upgrades the schema by one version; PRAGMA user_version records
+// how many have run. Append new migrations, never edit old ones.
+const MIGRATIONS = [
+  // 1. Roles, approval, and activity tracking. Accounts that already exist
+  //    become pending students, for an admin to approve.
+  `
+  ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'student'
+    CHECK (role IN ('student', 'teacher', 'admin'));
+  ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'approved', 'rejected'));
+  ALTER TABLE users ADD COLUMN teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+  ALTER TABLE users ADD COLUMN reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+  ALTER TABLE users ADD COLUMN reviewed_at INTEGER;
+
+  CREATE INDEX users_role_status ON users(role, status);
+  CREATE INDEX users_teacher_id ON users(teacher_id);
+
+  CREATE TABLE activity (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type       TEXT    NOT NULL CHECK (type IN ('signup', 'login', 'module_open', 'notes_open')),
+    course_id  TEXT,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX activity_user_time ON activity(user_id, created_at);
+  CREATE INDEX activity_time ON activity(created_at);
+  `,
+];
+
+function migrate(db) {
+  const current = db.prepare('PRAGMA user_version').get().user_version;
+  for (let version = current; version < MIGRATIONS.length; version++) {
+    db.exec('BEGIN');
+    try {
+      db.exec(MIGRATIONS[version]);
+      db.exec(`PRAGMA user_version = ${version + 1}`);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+}
+
 function openDatabase(dbPath) {
   if (dbPath !== ':memory:') {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -34,6 +78,7 @@ function openDatabase(dbPath) {
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
 }
 

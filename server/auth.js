@@ -41,10 +41,46 @@ function validateSignup(body) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const password = typeof body.password === 'string' ? body.password : '';
 
+  // Admin accounts are never created through sign-up; see server/make-admin.js.
+  const role = body.role === undefined ? 'student' : body.role;
+  const teacherId = body.teacherId == null ? null : Number(body.teacherId);
+
   if (!name || name.length > 80 || CONTROL_CHARS.test(name)) return { error: 'invalid_name' };
   if (email.length > 254 || !EMAIL_PATTERN.test(email)) return { error: 'invalid_email' };
   if (password.length < 8 || password.length > 128) return { error: 'weak_password' };
-  return { name, email, password };
+  if (role !== 'student' && role !== 'teacher') return { error: 'invalid_role' };
+  if (teacherId !== null && !(Number.isInteger(teacherId) && teacherId > 0)) {
+    return { error: 'invalid_teacher' };
+  }
+  return { name, email, password, role, teacherId: role === 'student' ? teacherId : null };
+}
+
+function publicUser(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    teacher: row.teacher_id ? { id: row.teacher_id, name: row.teacher_name } : null,
+  };
+}
+
+// For JSON APIs. loadUser must have run first.
+function requireUser(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: 'not_signed_in' });
+  next();
+}
+
+// The user must hold one of these roles and be approved in it.
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: 'not_signed_in' });
+    if (!roles.includes(req.user.role) || req.user.status !== 'approved') {
+      return res.status(403).json({ error: 'forbidden' });
+    }
+    next();
+  };
 }
 
 // Blocks cross-site form posts and fetches. The SameSite=Lax cookie already
@@ -70,23 +106,37 @@ function requireSameOriginJson(req, res, next) {
   next();
 }
 
-function createAuth(db, { secureCookies = false, limits = {} } = {}) {
+function createAuth(db, { activity, secureCookies = false, limits = {} } = {}) {
   const limitConfig = { ...DEFAULT_LIMITS, ...limits };
   const loginIpLimiter = createRateLimiter(limitConfig.loginPerIp);
   const loginEmailLimiter = createRateLimiter(limitConfig.loginPerEmail);
   const signupIpLimiter = createRateLimiter(limitConfig.signupPerIp);
 
   const stmt = {
-    insertUser: db.prepare(
-      'INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)'
+    insertUser: db.prepare(`
+      INSERT INTO users (name, email, password_hash, role, status, teacher_id, created_at)
+      VALUES (?, ?, ?, ?, 'pending', ?, ?)
+    `),
+    approvedTeacher: db.prepare(
+      "SELECT id, name FROM users WHERE id = ? AND role = 'teacher' AND status = 'approved'"
     ),
-    userByEmail: db.prepare('SELECT id, name, email, password_hash FROM users WHERE email = ?'),
+    userByEmail: db.prepare(`
+      SELECT u.id, u.name, u.email, u.password_hash, u.role, u.status, u.teacher_id,
+             t.name AS teacher_name
+      FROM users u LEFT JOIN users t ON t.id = u.teacher_id
+      WHERE u.email = ?
+    `),
     insertSession: db.prepare(
       'INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
     ),
+    // Role and status are read on every request, so an approval or a
+    // revocation takes effect immediately, without signing in again.
     sessionWithUser: db.prepare(`
-      SELECT s.expires_at, u.id, u.name, u.email
-      FROM sessions s JOIN users u ON u.id = s.user_id
+      SELECT s.expires_at, u.id, u.name, u.email, u.role, u.status, u.teacher_id,
+             t.name AS teacher_name
+      FROM sessions s
+      JOIN users u ON u.id = s.user_id
+      LEFT JOIN users t ON t.id = u.teacher_id
       WHERE s.token_hash = ?
     `),
     extendSession: db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?'),
@@ -139,7 +189,7 @@ function createAuth(db, { secureCookies = false, limits = {} } = {}) {
       setSessionCookie(res, token);
     }
 
-    req.user = { id: row.id, name: row.name, email: row.email };
+    req.user = publicUser(row);
     req.sessionTokenHash = tokenHash;
     next();
   }
@@ -158,10 +208,19 @@ function createAuth(db, { secureCookies = false, limits = {} } = {}) {
     const input = validateSignup(req.body ?? {});
     if (input.error) return res.status(400).json({ error: input.error });
 
+    // A student may pick only a teacher an admin has approved. With no
+    // teacher, an admin reviews the account instead.
+    const teacher = input.teacherId === null ? null : stmt.approvedTeacher.get(input.teacherId);
+    if (input.teacherId !== null && !teacher) {
+      return res.status(400).json({ error: 'invalid_teacher' });
+    }
+
     const passwordHash = await hashPassword(input.password);
     let userId;
     try {
-      const result = stmt.insertUser.run(input.name, input.email, passwordHash, Date.now());
+      const result = stmt.insertUser.run(
+        input.name, input.email, passwordHash, input.role, input.teacherId, Date.now()
+      );
       userId = Number(result.lastInsertRowid);
     } catch (err) {
       if (/UNIQUE constraint failed/.test(err.message)) {
@@ -170,8 +229,19 @@ function createAuth(db, { secureCookies = false, limits = {} } = {}) {
       throw err;
     }
 
+    activity.log(userId, 'signup');
     startSession(res, userId);
-    res.status(201).json({ user: { id: userId, name: input.name, email: input.email } });
+    res.status(201).json({
+      user: publicUser({
+        id: userId,
+        name: input.name,
+        email: input.email,
+        role: input.role,
+        status: 'pending',
+        teacher_id: teacher?.id ?? null,
+        teacher_name: teacher?.name,
+      }),
+    });
   });
 
   router.post('/login', requireSameOriginJson, async (req, res) => {
@@ -199,8 +269,9 @@ function createAuth(db, { secureCookies = false, limits = {} } = {}) {
     }
 
     loginEmailLimiter.reset(email);
+    activity.log(user.id, 'login');
     startSession(res, user.id);
-    res.json({ user: { id: user.id, name: user.name, email: user.email } });
+    res.json({ user: publicUser(user) });
   });
 
   router.post('/logout', requireSameOriginJson, (req, res) => {
@@ -220,4 +291,10 @@ function createAuth(db, { secureCookies = false, limits = {} } = {}) {
   return { router, loadUser, pruneExpiredSessions };
 }
 
-module.exports = { createAuth, SESSION_COOKIE };
+module.exports = {
+  createAuth,
+  requireUser,
+  requireRole,
+  requireSameOriginJson,
+  SESSION_COOKIE,
+};

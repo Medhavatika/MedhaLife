@@ -3,13 +3,16 @@
 const path = require('node:path');
 const express = require('express');
 const { createAuth } = require('./auth');
-const { listCourses, openCourseLink } = require('./courses');
+const { listCourses, createCourseLinkHandler } = require('./courses');
+const { createActivityStore } = require('./activity');
+const { createDashboardRouter } = require('./dashboard');
 
 const SITE_ROOT = path.join(__dirname, '..');
 
 // Only these files and folders are served. The project root also holds the
 // server code, package files and the database, which must never be public.
 const PAGES = ['index.html', 'courses.html', 'login.html'];
+const SIGNED_IN_PAGES = ['dashboard.html'];
 const ASSET_DIRS = ['css', 'js', 'assets'];
 
 const CONTENT_SECURITY_POLICY = [
@@ -44,19 +47,30 @@ function createApp({ db, secureCookies = false, trustProxy = false, rateLimits }
     next();
   });
 
-  const auth = createAuth(db, { secureCookies, limits: rateLimits });
+  const activity = createActivityStore(db);
+  const auth = createAuth(db, { activity, secureCookies, limits: rateLimits });
 
-  app.use('/api', express.json({ limit: '10kb' }), (req, res, next) => {
+  app.use('/api', express.json({ limit: '10kb' }), auth.loadUser, (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
-  app.use('/api/auth', auth.loadUser, auth.router);
+  app.use('/api/auth', auth.router);
   app.get('/api/courses', listCourses);
-  app.get('/go/:kind/:id', auth.loadUser, openCourseLink);
+  app.use('/api', createDashboardRouter(db, activity));
+  app.get('/go/:kind/:id', auth.loadUser, createCourseLinkHandler(activity));
 
   app.get('/', (req, res) => res.sendFile(path.join(SITE_ROOT, 'index.html')));
   for (const page of PAGES) {
     app.get(`/${page}`, (req, res) => res.sendFile(path.join(SITE_ROOT, page)));
+  }
+  // The page is only a shell (its data comes from role-checked APIs), but
+  // sending signed-out visitors straight to sign-in avoids a flash.
+  for (const page of SIGNED_IN_PAGES) {
+    app.get(`/${page}`, auth.loadUser, (req, res) => {
+      if (!req.user) return res.redirect(302, `/login.html?next=${encodeURIComponent(`/${page}`)}`);
+      res.set('Cache-Control', 'no-store');
+      res.sendFile(path.join(SITE_ROOT, page));
+    });
   }
   for (const dir of ASSET_DIRS) {
     app.use(`/${dir}`, express.static(path.join(SITE_ROOT, dir), { index: false }));
