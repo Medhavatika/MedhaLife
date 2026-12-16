@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | MedhaSkill</title>
+  <meta name="description" content="Sign in to MedhaSkill to open ITI learning modules and PDF notes.">
+  <meta name="robots" content="noindex">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="assets/logo/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/logo/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/logo/apple-touch-icon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/responsive.css?v=5">
+  <link rel="stylesheet" href="css/auth.css?v=1">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo" aria-label="MedhaSkill Home">
+        <img src="assets/logo/medhaskill-logo.png" alt="MedhaSkill Logo">
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">Home</a>
+        <a href="courses.html" class="nav-link" data-i18n="nav_courses">Courses</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="hi">हिंदी</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div class="nav-auth" id="navAuth"></div>
+        <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" id="signinTab" class="auth-tab active" aria-selected="true" aria-controls="signinForm" data-mode="signin" data-i18n="auth_sign_in">Sign in</button>
+        <button type="button" role="tab" id="signupTab" class="auth-tab" aria-selected="false" aria-controls="signupForm" data-mode="signup" data-i18n="auth_create_account">Create account</button>
+      </div>
+
+      <!-- Sign in -->
+      <form id="signinForm" class="auth-form" role="tabpanel" aria-labelledby="signinTab" novalidate>
+        <h1 data-i18n="auth_signin_title">Welcome back</h1>
+        <p class="auth-sub" data-i18n="auth_signin_sub">Sign in to open your learning modules and PDF notes.</p>
+
+        <div class="auth-error" role="alert" hidden></div>
+
+        <label class="auth-field">
+          <span data-i18n="auth_email">Email</span>
+          <input type="email" name="email" autocomplete="email" maxlength="254" required>
+        </label>
+
+        <label class="auth-field">
+          <span data-i18n="auth_password">Password</span>
+          <span class="auth-password">
+            <input type="password" name="password" autocomplete="current-password" maxlength="128" required>
+            <button type="button" class="auth-toggle" data-i18n="auth_show">Show</button>
+          </span>
+        </label>
+
+        <button type="submit" class="btn btn-primary auth-submit" data-i18n="auth_sign_in">Sign in</button>
+
+        <p class="auth-switch">
+          <span data-i18n="auth_no_account">New to MedhaSkill?</span>
+          <a href="#signup" data-mode="signup" data-i18n="auth_create_account">Create account</a>
+        </p>
+      </form>
+
+      <!-- Create account -->
+      <form id="signupForm" class="auth-form" role="tabpanel" aria-labelledby="signupTab" novalidate hidden>
+        <h1 data-i18n="auth_signup_title">Create your account</h1>
+        <p class="auth-sub" data-i18n="auth_signup_sub">Get access to every ITI module and its PDF notes.</p>
+
+        <div class="auth-error" role="alert" hidden></div>
+
+        <label class="auth-field">
+          <span data-i18n="auth_name">Full name</span>
+          <input type="text" name="name" autocomplete="name" maxlength="80" required>
+        </label>
+
+        <label class="auth-field">
+          <span data-i18n="auth_email">Email</span>
+          <input type="email" name="email" autocomplete="email" maxlength="254" required>
+        </label>
+
+        <label class="auth-field">
+          <span data-i18n="auth_password">Password</span>
+          <span class="auth-password">
+            <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="passwordHint">
+            <button type="button" class="auth-toggle" data-i18n="auth_show">Show</button>
+          </span>
+          <small id="passwordHint" class="auth-hint" data-i18n="auth_password_hint">At least 8 characters.</small>
+        </label>
+
+        <button type="submit" class="btn btn-primary auth-submit" data-i18n="auth_create_account">Create account</button>
+
+        <p class="auth-switch">
+          <span data-i18n="auth_have_account">Already have an account?</span>
+          <a href="#signin" data-mode="signin" data-i18n="auth_sign_in">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer auth-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span data-i18n="footer_copyright">© 2026 MedhaSkill. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/language.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

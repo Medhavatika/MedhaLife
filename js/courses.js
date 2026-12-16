@@ -1,121 +1,13 @@
 /* ==========================================================================
    MedhaSkill - Courses Data, Filtering & Rendering
+   The catalog comes from /api/courses. Module and notes links are never
+   sent to the browser: buttons point at /go/..., which the server only
+   follows for signed-in users.
    ========================================================================== */
 
-const COURSES_DATA = [
-  {
-    id: 'food-production-1',
-    category: 'Food Production',
-    part: '1',
-    partLabelEn: 'Part 1',
-    partLabelHi: 'भाग 1',
-    titleEn: 'Food Production – ITI Grade 2 / Part 1',
-    titleHi: 'खाद्य उत्पादन – ITI ग्रेड 2 / भाग 1',
-    descEn: 'Food processing, kitchen hygiene, equipment and basic culinary science.',
-    descHi: 'खाद्य प्रसंस्करण, रसोई स्वच्छता, उपकरण और बुनियादी पाक विज्ञान।',
-    moduleUrl: 'https://food-production-for-iti-grade-2.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Food_Production_part%201.pdf',
-    image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'food-production-2',
-    category: 'Food Production',
-    part: '2',
-    partLabelEn: 'Part 2',
-    partLabelHi: 'भाग 2',
-    titleEn: 'Food Production – ITI Part 2',
-    titleHi: 'खाद्य उत्पादन – ITI भाग 2',
-    descEn: 'Advanced food preservation, nutrition science, baking techniques and professional kitchen management.',
-    descHi: 'उन्नत खाद्य संरक्षण, पोषण विज्ञान, बेकिंग तकनीक और व्यावसायिक रसोई प्रबंधन।',
-    moduleUrl: 'https://food-production-for-iti-part-2.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Food_Production_part%202.pdf',
-    image: 'https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'diesel-mechanic-1',
-    category: 'Diesel Mechanic',
-    part: '1',
-    partLabelEn: 'Part 1',
-    partLabelHi: 'भाग 1',
-    titleEn: 'Diesel Mechanic – ITI Part 1',
-    titleHi: 'डीजल मैकेनिक – ITI भाग 1',
-    descEn: 'Diesel engine principles, combustion cycles, engine components and workshop safety.',
-    descHi: 'डीजल इंजन सिद्धांत, दहन चक्र, इंजन के पुर्जे और कार्यशाला सुरक्षा।',
-    moduleUrl: 'https://diesel-mechanic-for-iti.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Diesel_Mechanic%20part%201.pdf',
-    image: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'diesel-mechanic-2',
-    category: 'Diesel Mechanic',
-    part: '2',
-    partLabelEn: 'Part 2',
-    partLabelHi: 'भाग 2',
-    titleEn: 'Diesel Mechanic – ITI Part 2',
-    titleHi: 'डीजल मैकेनिक – ITI भाग 2',
-    descEn: 'Fuel injection systems, turbochargers, cooling, lubrication and engine troubleshooting.',
-    descHi: 'ईंधन इंजेक्शन सिस्टम, टर्बोचार्जर, कूलिंग, स्नेहन और इंजन समस्या निवारण।',
-    moduleUrl: 'https://diesel-mechanic-for-iti-part-2.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Diesel_Mechanics_part%202.pdf',
-    image: 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'electrician-1',
-    category: 'Electrician',
-    part: '1',
-    partLabelEn: 'Part 1',
-    partLabelHi: 'भाग 1',
-    titleEn: 'Electrician Skill Lab – ITI Part 1',
-    titleHi: 'इलेक्ट्रीशियन स्किल लैब – ITI भाग 1',
-    descEn: 'Electrical safety, circuit principles, wiring practices and basic electrical equipment.',
-    descHi: 'विद्युत सुरक्षा, सर्किट सिद्धांत, वायरिंग अभ्यास और बुनियादी विद्युत उपकरण।',
-    moduleUrl: 'https://electrician-skilllab.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Electrician_part%201.pdf',
-    image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'electrician-2',
-    category: 'Electrician',
-    part: '2',
-    partLabelEn: 'Part 2',
-    partLabelHi: 'भाग 2',
-    titleEn: 'Electrician Skill Lab – ITI Part 2',
-    titleHi: 'इलेक्ट्रीशियन स्किल लैब – ITI भाग 2',
-    descEn: 'Motor control, transformers, earthing systems and advanced electrical troubleshooting.',
-    descHi: 'मोटर नियंत्रण, ट्रांसफार्मर, अर्थिंग सिस्टम और उन्नत विद्युत समस्या निवारण।',
-    moduleUrl: 'https://electrician-part-2.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Electrician_part%202.pdf',
-    image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'fitter-1',
-    category: 'Fitter',
-    part: 'none',
-    partLabelEn: 'Skill Lab',
-    partLabelHi: 'स्किल लैब',
-    titleEn: 'Fitter Skill Lab – ITI',
-    titleHi: 'फिटर स्किल लैब – ITI',
-    descEn: 'Precision measuring instruments, bench fitting, filing, marking and metal assembly.',
-    descHi: 'सटीक माप उपकरण, बेंच फिटिंग, फाइलिंग, मार्किंग और धातु असेंबली।',
-    moduleUrl: 'https://fitter-skilllab.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Fitter_Workshop_Fundamentals.pdf',
-    image: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'turner-1',
-    category: 'Turner',
-    part: 'none',
-    partLabelEn: 'Skill Lab',
-    partLabelHi: 'स्किल लैब',
-    titleEn: 'Turner Skill Lab – ITI',
-    titleHi: 'टर्नर स्किल लैब – ITI',
-    descEn: 'Lathe machine operations, turning, facing, threading and precision cylindrical machining.',
-    descHi: 'लेथ मशीन संचालन, टर्निंग, फेसिंग, थ्रेडिंग और सटीक बेलनाकार मशीनिंग।',
-    moduleUrl: 'https://turner-skilllab.vercel.app',
-    notesUrl: 'https://medhaskill.vercel.app/Lathe_Machining_Guide.pdf',
-    image: 'https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=800&q=80'
-  }
-];
+let COURSES_DATA = [];
+let coursesLoaded = false;
+let coursesLoadFailed = false;
 
 const CATEGORY_HI_MAP = {
   'Food Production': 'खाद्य उत्पादन',
@@ -137,6 +29,24 @@ function renderCourses() {
 
   const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
   const dict = typeof TRANSLATIONS !== 'undefined' ? TRANSLATIONS[lang] : null;
+  const hasAuth = typeof MedhaAuth !== 'undefined';
+  const signedIn = hasAuth && Boolean(MedhaAuth.user);
+  const loginHref = hasAuth ? MedhaAuth.loginUrl() : '/login.html';
+
+  const banner = document.getElementById('authBanner');
+  if (banner) {
+    banner.hidden = signedIn;
+    const bannerLink = banner.querySelector('a');
+    if (bannerLink) bannerLink.href = loginHref;
+  }
+
+  if (!coursesLoaded) return;
+
+  if (coursesLoadFailed) {
+    grid.innerHTML = `<p class="courses-load-error">${dict ? dict.courses_load_error : 'Could not load courses.'}</p>`;
+    if (emptyState) emptyState.classList.remove('visible');
+    return;
+  }
 
   const filtered = COURSES_DATA.filter((course) => {
     const matchesCat = activeCategory === 'All' || course.category === activeCategory;
@@ -174,8 +84,15 @@ function renderCourses() {
       const openModuleText = dict ? dict.btn_open_module : 'Open Module →';
       const openNotesText = dict ? dict.btn_open_notes : 'Open Notes 📄';
 
-      const notesBtn = course.notesUrl
-        ? `<a href="${course.notesUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">${openNotesText}</a>`
+      // Signed out: both buttons lead to sign-in, which returns here afterwards.
+      const linkAttrs = (kind) =>
+        signedIn
+          ? `href="/go/${kind}/${encodeURIComponent(course.id)}" target="_blank" rel="noopener noreferrer"`
+          : `href="${loginHref}" title="${dict ? dict.auth_locked : 'Sign in required'}"`;
+      const lock = signedIn ? '' : '🔒 ';
+
+      const notesBtn = course.hasNotes
+        ? `<a ${linkAttrs('notes')} class="btn btn-secondary">${lock}${openNotesText}</a>`
         : '';
 
       return `
@@ -193,7 +110,7 @@ function renderCourses() {
             <h3>${title}</h3>
             <p>${desc}</p>
             <div class="course-card-actions">
-              <a href="${course.moduleUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${openModuleText}</a>
+              <a ${linkAttrs('module')} class="btn btn-primary">${lock}${openModuleText}</a>
               ${notesBtn}
             </div>
           </div>
@@ -264,5 +181,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (emptyClearBtn) emptyClearBtn.addEventListener('click', resetFilters);
 
   window.addEventListener('medhaskill:langchange', renderCourses);
-  renderCourses();
+  window.addEventListener('medhaskill:authchange', renderCourses);
+  loadCourses();
 });
+
+async function loadCourses() {
+  try {
+    const [res] = await Promise.all([
+      fetch('/api/courses', { headers: { Accept: 'application/json' } }),
+      typeof MedhaAuth !== 'undefined' ? MedhaAuth.ready : null
+    ]);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    COURSES_DATA = (await res.json()).courses;
+    coursesLoadFailed = false;
+  } catch (err) {
+    console.error('Failed to load courses', err);
+    coursesLoadFailed = true;
+  }
+  coursesLoaded = true;
+  renderCourses();
+}

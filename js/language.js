@@ -221,7 +221,36 @@ const TRANSLATIONS = {
     path_4_t: 'Skill Lab Mastery',
     path_4_d: 'Apply your knowledge in dedicated Fitter and Turner Skill Labs.',
     gallery_label: 'WHAT YOU WILL EXPLORE',
-    gallery_title: 'Inside the Technical Content'
+    gallery_title: 'Inside the Technical Content',
+
+    // Accounts
+    auth_sign_in: 'Sign in',
+    auth_sign_out: 'Sign out',
+    auth_create_account: 'Create account',
+    auth_signin_title: 'Welcome back',
+    auth_signin_sub: 'Sign in to open your learning modules and PDF notes.',
+    auth_signup_title: 'Create your account',
+    auth_signup_sub: 'Get access to every ITI module and its PDF notes.',
+    auth_name: 'Full name',
+    auth_email: 'Email',
+    auth_password: 'Password',
+    auth_password_hint: 'At least 8 characters.',
+    auth_show: 'Show',
+    auth_hide: 'Hide',
+    auth_no_account: 'New to MedhaSkill?',
+    auth_have_account: 'Already have an account?',
+    auth_working: 'Please wait…',
+    auth_banner: 'Sign in or create an account to open modules and PDF notes.',
+    auth_locked: 'Sign in required',
+    auth_err_invalid_name: 'Please enter your name (up to 80 characters).',
+    auth_err_invalid_email: 'Please enter a valid email address.',
+    auth_err_weak_password: 'Password must be 8 to 128 characters long.',
+    auth_err_email_taken: 'An account with this email already exists. Try signing in.',
+    auth_err_invalid_credentials: 'Incorrect email or password.',
+    auth_err_too_many_requests: 'Too many attempts. Please wait a few minutes and try again.',
+    auth_err_network_error: 'Could not reach the server. Check your connection and try again.',
+    auth_err_server_error: 'Something went wrong. Please try again.',
+    courses_load_error: 'Could not load courses. Please refresh the page.'
   },
   hi: {
     // Navbar & Footer
@@ -440,7 +469,36 @@ const TRANSLATIONS = {
     path_4_t: 'स्किल लैब दक्षता',
     path_4_d: 'समर्पित फिटर और टर्नर स्किल लैब में अपने ज्ञान का उपयोग करें।',
     gallery_label: 'आप क्या सीखेंगे',
-    gallery_title: 'तकनीकी सामग्री की झलक'
+    gallery_title: 'तकनीकी सामग्री की झलक',
+
+    // Accounts
+    auth_sign_in: 'साइन इन करें',
+    auth_sign_out: 'साइन आउट',
+    auth_create_account: 'खाता बनाएं',
+    auth_signin_title: 'फिर से स्वागत है',
+    auth_signin_sub: 'अपने लर्निंग मॉड्यूल और PDF नोट्स खोलने के लिए साइन इन करें।',
+    auth_signup_title: 'अपना खाता बनाएं',
+    auth_signup_sub: 'सभी ITI मॉड्यूल और उनके PDF नोट्स तक पहुंच पाएं।',
+    auth_name: 'पूरा नाम',
+    auth_email: 'ईमेल',
+    auth_password: 'पासवर्ड',
+    auth_password_hint: 'कम से कम 8 अक्षर।',
+    auth_show: 'दिखाएं',
+    auth_hide: 'छिपाएं',
+    auth_no_account: 'मेधा स्किल पर नए हैं?',
+    auth_have_account: 'पहले से खाता है?',
+    auth_working: 'कृपया प्रतीक्षा करें…',
+    auth_banner: 'मॉड्यूल और PDF नोट्स खोलने के लिए साइन इन करें या खाता बनाएं।',
+    auth_locked: 'साइन इन आवश्यक है',
+    auth_err_invalid_name: 'कृपया अपना नाम दर्ज करें (अधिकतम 80 अक्षर)।',
+    auth_err_invalid_email: 'कृपया एक मान्य ईमेल पता दर्ज करें।',
+    auth_err_weak_password: 'पासवर्ड 8 से 128 अक्षरों का होना चाहिए।',
+    auth_err_email_taken: 'इस ईमेल से पहले से एक खाता मौजूद है। साइन इन करके देखें।',
+    auth_err_invalid_credentials: 'ईमेल या पासवर्ड गलत है।',
+    auth_err_too_many_requests: 'बहुत अधिक प्रयास। कृपया कुछ मिनट बाद फिर से प्रयास करें।',
+    auth_err_network_error: 'सर्वर से संपर्क नहीं हो सका। अपना कनेक्शन जांचें और फिर से प्रयास करें।',
+    auth_err_server_error: 'कुछ गलत हो गया। कृपया फिर से प्रयास करें।',
+    courses_load_error: 'कोर्स लोड नहीं हो सके। कृपया पेज रीफ़्रेश करें।'
   }
 };
 
