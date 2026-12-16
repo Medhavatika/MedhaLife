@@ -1,0 +1,320 @@
+/* ==========================================================================
+   MedhaSkill - Accounts: navbar controls, sign-in page, courses banner
+   ========================================================================== */
+
+/* Navbar */
+.nav-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-auth:empty {
+  display: none;
+}
+
+.nav-auth [aria-current='page'] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.nav-signout {
+  padding: 6px 4px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.nav-signout:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* Sign-in page */
+.auth-page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 24px 88px;
+  min-height: calc(100vh - 84px - 80px);
+  background:
+    radial-gradient(circle at 15% 10%, var(--teal-soft), transparent 45%),
+    radial-gradient(circle at 85% 90%, var(--orange-soft), transparent 40%),
+    var(--bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 28px 32px 32px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 26px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+}
+
+.auth-tab {
+  padding: 9px 12px;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.auth-tab.active {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-form[hidden] {
+  display: none;
+}
+
+.auth-form h1 {
+  font-size: 1.65rem;
+}
+
+.auth-sub {
+  margin-top: -8px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.auth-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.auth-field[hidden] {
+  display: none;
+}
+
+.auth-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.auth-roles legend {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.auth-role {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.auth-role:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.auth-role input {
+  accent-color: var(--teal);
+}
+
+.auth-role-hint {
+  margin-top: -6px;
+}
+
+.auth-field select {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.auth-field select:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-soft);
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-soft);
+}
+
+.auth-password {
+  position: relative;
+  display: block;
+}
+
+.auth-password input {
+  padding-right: 76px;
+}
+
+.auth-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.auth-toggle:hover {
+  background: var(--teal-soft);
+}
+
+.auth-hint {
+  font-weight: 500;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.auth-error {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: #FDECEC;
+  border: 1px solid #F5C2C2;
+  color: #9B1C1C;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-error[hidden] {
+  display: none;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.auth-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.auth-switch a {
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.auth-footer .footer-bottom {
+  margin-top: 0;
+  border-top: none;
+}
+
+/* Courses page */
+.auth-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 14px 18px;
+  background: var(--orange-soft);
+  border: 1px solid rgba(244, 165, 28, 0.35);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.auth-banner[hidden] {
+  display: none;
+}
+
+.courses-load-error {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 40px 0;
+}
+
+.nav-auth-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nav-actions > .nav-auth {
+    display: none;
+  }
+
+  .nav-links.open .nav-auth-mobile:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .auth-banner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 22px 20px 26px;
+  }
+
+  .auth-page {
+    padding: 32px 16px 56px;
+  }
+}
