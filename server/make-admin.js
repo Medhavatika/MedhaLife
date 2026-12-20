@@ -7,6 +7,7 @@
 //
 // Uses DATABASE_PATH if set, like the server.
 
+require('./env');
 const path = require('node:path');
 const { openDatabase } = require('./db');
 

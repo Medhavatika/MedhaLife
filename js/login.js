@@ -122,6 +122,13 @@
     setBusy(form, false);
   }
 
+  const forgotToggle = document.getElementById('forgotToggle');
+  const forgotHelp = document.getElementById('forgotHelp');
+  forgotToggle.addEventListener('click', () => {
+    forgotHelp.hidden = !forgotHelp.hidden;
+    forgotToggle.setAttribute('aria-expanded', String(!forgotHelp.hidden));
+  });
+
   forms.signin.addEventListener('submit', (e) => submit('signin', e));
   forms.signup.addEventListener('submit', (e) => submit('signup', e));
 

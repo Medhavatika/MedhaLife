@@ -7,8 +7,10 @@
 
 (() => {
   const root = document.getElementById('dashboardRoot');
-  const dialog = document.getElementById('activityDialog');
+  const dialog = document.getElementById('dashDialog');
   const tooltip = document.getElementById('vizTooltip');
+
+  const PAGE_SIZE = 50;
 
   const state = {
     user: null,
@@ -16,7 +18,8 @@
     data: null,
     loadedAt: 0,
     days: 30,
-    filters: { role: 'all', status: 'all', q: '' }
+    filters: { role: 'all', status: 'all', q: '' },
+    shown: PAGE_SIZE
   };
 
   /* ---------- Small helpers ---------- */
@@ -80,9 +83,11 @@
     return lang() === 'hi' ? course.titleHi : course.titleEn;
   }
 
-  async function api(path, body) {
+  // GET without a body, POST with one. Every write sends JSON, which the
+  // server's cross-site check requires, so DELETE sends an empty object.
+  async function api(path, body, method = body ? 'POST' : 'GET') {
     const res = await fetch(path, {
-      method: body ? 'POST' : 'GET',
+      method,
       credentials: 'same-origin',
       headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined
@@ -271,11 +276,18 @@
         }))));
   }
 
-  async function openActivity(person) {
-    dialog.querySelector('h2').textContent = person.name;
+  // One dialog serves every pop-up: it shows a title and a loading line,
+  // and the caller fills in the body.
+  function openDialog(title) {
+    dialog.querySelector('h2').textContent = title;
     const body = dialog.querySelector('.dash-dialog-body');
     body.replaceChildren(h('p', { class: 'dash-loading', text: t('dash_loading') }));
     if (!dialog.open) dialog.showModal();
+    return body;
+  }
+
+  async function openActivity(person) {
+    const body = openDialog(person.name);
     try {
       const { activity } = await api(`/api/users/${person.id}/activity`);
       body.replaceChildren(activityList(activity));
@@ -327,6 +339,57 @@
 
   const activityButton = (person) => button(t('dash_activity'), () => openActivity(person), 'dash-btn-quiet');
 
+  // Teachers may act on their own students and admins on anyone but other
+  // admins; the server checks the same rule.
+  const canManage = (person) => person.id !== state.user.id && person.role !== 'admin';
+
+  async function copyText(text, input) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      input.select();
+      document.execCommand('copy');
+    }
+  }
+
+  async function showResetLink(person) {
+    const body = openDialog(t('dash_reset_link_title', { name: person.name }));
+    try {
+      const { url, expiresAt } = await api(`/api/users/${person.id}/reset-link`, {});
+      const input = h('input', {
+        type: 'text',
+        class: 'dash-link-input',
+        value: url,
+        readonly: true,
+        'aria-label': t('dash_reset_link_title', { name: person.name }),
+        onfocus: (e) => e.target.select()
+      });
+      const copy = button(t('dash_copy'), async () => {
+        await copyText(url, input);
+        copy.textContent = t('dash_copied');
+      }, 'dash-btn-approve');
+      body.replaceChildren(
+        h('p', { class: 'dash-dialog-text', text: t('dash_reset_link_help', { name: person.name, time: fmtDateTime(expiresAt) }) }),
+        h('div', { class: 'dash-link-row' }, input, copy));
+      copy.focus();
+    } catch {
+      body.replaceChildren(empty(t('dash_action_error')));
+    }
+  }
+
+  const resetButton = (person) =>
+    (canManage(person) ? button(t('dash_reset_link'), () => showResetLink(person), 'dash-btn-quiet') : null);
+
+  function deleteUser(person) {
+    if (!window.confirm(t('dash_confirm_delete', { name: person.name }))) return;
+    act(() => api(`/api/users/${person.id}`, {}, 'DELETE'));
+  }
+
+  const deleteButton = (person) =>
+    (state.user.role === 'admin' && canManage(person)
+      ? button(t('dash_delete'), () => deleteUser(person), 'dash-btn-quiet dash-btn-danger')
+      : null);
+
   function pendingQueue(people, { showRole }) {
     if (!people.length) return empty(t('dash_no_pending'));
     return h('ul', { class: 'queue' }, people.map((p) =>
@@ -367,7 +430,8 @@
   const textCell = (text) => h('td', { text });
 
   function personRow(p, mode) {
-    const actions = h('td', null, h('div', { class: 'dash-actions' }, activityButton(p), statusButtons(p)));
+    const actions = h('td', null, h('div', { class: 'dash-actions' },
+      activityButton(p), statusButtons(p), resetButton(p), deleteButton(p)));
     if (mode === 'teacher') {
       return h('tr', null,
         personCell(p),
@@ -396,22 +460,32 @@
     const f = state.filters;
     const tbody = h('tbody');
     const noMatch = h('p', { class: 'dash-empty', text: t('dash_no_results'), hidden: true });
+    const count = h('span', { class: 'dash-pager-count', 'aria-live': 'polite' });
+    const more = button(t('dash_show_more'), () => { state.shown += PAGE_SIZE; fill(); });
+    const pager = h('div', { class: 'dash-pager' }, count, more);
 
+    // Draws the first state.shown matching rows; "Show more" adds a page.
     function fill() {
       const q = f.q.trim().toLowerCase();
       const rows = people.filter((p) =>
         (mode !== 'admin' || f.role === 'all' || p.role === f.role) &&
         (f.status === 'all' || p.status === f.status) &&
         (!q || p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)));
-      tbody.replaceChildren(...rows.map((p) => personRow(p, mode)));
+      const visible = rows.slice(0, state.shown);
+      tbody.replaceChildren(...visible.map((p) => personRow(p, mode)));
       noMatch.hidden = rows.length > 0;
+      pager.hidden = rows.length <= PAGE_SIZE;
+      more.hidden = visible.length >= rows.length;
+      count.textContent = t('dash_showing', { shown: fmtNumber(visible.length), total: fmtNumber(rows.length) });
     }
+
+    const refilter = () => { state.shown = PAGE_SIZE; fill(); };
 
     const filterSelect = (key, values, label) =>
       h('select', {
         class: 'dash-select',
         'aria-label': t(key === 'role' ? 'col_role' : 'col_status'),
-        onchange: (e) => { f[key] = e.target.value; fill(); }
+        onchange: (e) => { f[key] = e.target.value; refilter(); }
       }, values.map((v) => h('option', { value: v, selected: f[key] === v, text: label(v) })));
 
     const controls = h('div', { class: 'dash-filters' },
@@ -421,7 +495,7 @@
         placeholder: t('dash_search'),
         'aria-label': t('dash_search'),
         value: f.q,
-        oninput: (e) => { f.q = e.target.value; fill(); }
+        oninput: (e) => { f.q = e.target.value; refilter(); }
       }),
       mode === 'admin'
         ? filterSelect('role', ['all', 'student', 'teacher', 'admin'], (v) => (v === 'all' ? t('dash_all') : t(`role_${v}`)))
@@ -440,7 +514,8 @@
           h('thead', null, h('tr', null, columns.map((key) =>
             h('th', { scope: 'col', class: ['col_opens', 'col_courses'].includes(key) ? 'num' : null, text: t(key) })))),
           tbody)),
-      noMatch);
+      noMatch,
+      pager);
   }
 
   function teachersTable(people) {
@@ -463,6 +538,57 @@
             numCell(p.activeStudents),
             textCell(fmtRelative(p.lastActiveAt)),
             h('td', null, h('div', { class: 'dash-actions' }, activityButton(p), statusButtons(p))))))));
+  }
+
+  /* ---------- Account ---------- */
+
+  function accountSection(user) {
+    const errorBox = h('div', { class: 'auth-error', role: 'alert', hidden: true });
+    const done = h('p', { class: 'dash-success', role: 'status', hidden: true, text: t('account_password_changed') });
+    const submit = h('button', { type: 'submit', class: 'btn btn-primary btn-sm', text: t('reset_submit') });
+    const field = (name, label, autocomplete, hint) =>
+      h('label', { class: 'auth-field' },
+        h('span', { text: label }),
+        h('input', { type: 'password', name, autocomplete, maxlength: '128', required: true }),
+        hint ? h('small', { class: 'auth-hint', text: hint }) : null);
+
+    function showError(code) {
+      errorBox.hidden = !code;
+      if (code) errorBox.textContent = t(TRANSLATIONS.en[`auth_err_${code}`] ? `auth_err_${code}` : 'auth_err_server_error');
+    }
+
+    const form = h('form', {
+      class: 'account-form',
+      novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        const currentPassword = form.elements.current.value;
+        const newPassword = form.elements.next.value;
+        done.hidden = true;
+        if (!currentPassword) return showError('wrong_password');
+        if (newPassword.length < 8 || newPassword.length > 128) return showError('weak_password');
+        showError(null);
+        submit.disabled = true;
+        try {
+          await api('/api/auth/change-password', { currentPassword, newPassword });
+          form.reset();
+          done.hidden = false;
+        } catch (err) {
+          showError(err.status ? err.message : 'network_error');
+        }
+        submit.disabled = false;
+      }
+    },
+    h('h3', { text: t('account_change_password') }),
+    // Lets password managers file the new password under the right account.
+    h('input', { type: 'email', name: 'username', autocomplete: 'username', value: user.email, readonly: true, hidden: true }),
+    field('current', t('account_current_password'), 'current-password'),
+    field('next', t('account_new_password'), 'new-password', t('auth_password_hint')),
+    errorBox,
+    done,
+    submit);
+
+    return section(t('account_title'), form);
   }
 
   /* ---------- Views ---------- */
@@ -568,7 +694,13 @@
     if (user.role === 'admin') parts = adminView(user, data);
     else if (user.role === 'teacher') parts = teacherView(user, data);
     else parts = studentView(user, data);
-    root.replaceChildren(...parts);
+    // The account form survives refreshes so a half-typed password is kept;
+    // it is rebuilt only when the language changes.
+    if (!state.account || state.accountLang !== lang()) {
+      state.account = accountSection(user);
+      state.accountLang = lang();
+    }
+    root.replaceChildren(...parts, state.account);
     state.rendered = true;
   }
 
