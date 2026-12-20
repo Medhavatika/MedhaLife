@@ -244,7 +244,8 @@ test('upgrading a database from before roles keeps accounts as pending students'
   const upgraded = openDatabase(file);
   const row = upgraded.prepare('SELECT role, status, teacher_id FROM users').get();
   assert.deepEqual({ ...row }, { role: 'student', status: 'pending', teacher_id: null });
-  assert.equal(upgraded.prepare('PRAGMA user_version').get().user_version, 1);
+  assert.equal(upgraded.prepare('PRAGMA user_version').get().user_version, 2, 'every migration ran');
+  assert.ok(upgraded.prepare("SELECT 1 FROM sqlite_master WHERE name = 'password_resets'").get());
   upgraded.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });

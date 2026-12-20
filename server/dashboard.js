@@ -3,6 +3,7 @@
 const express = require('express');
 const { requireUser, requireRole, requireSameOriginJson } = require('./auth');
 const { parseRange } = require('./activity');
+const { createResetToken, resetUrl } = require('./password-reset');
 
 // Who may act on whom:
 //   admin   - any account except admins (including their own)
@@ -18,6 +19,7 @@ function createDashboardRouter(db, activity) {
       'UPDATE users SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?'
     ),
     setTeacher: db.prepare('UPDATE users SET teacher_id = ? WHERE id = ?'),
+    deleteUser: db.prepare('DELETE FROM users WHERE id = ?'),
     approvedTeacher: db.prepare(
       "SELECT id FROM users WHERE id = ? AND role = 'teacher' AND status = 'approved'"
     ),
@@ -104,6 +106,27 @@ function createDashboardRouter(db, activity) {
       return res.status(400).json({ error: 'invalid_teacher' });
     }
     stmt.setTeacher.run(teacherId, target.id);
+    res.json({ ok: true });
+  });
+
+  // A one-time link the teacher or admin hands to the user. Only the newest
+  // link for a user works; it expires after 24 hours.
+  router.post('/users/:id/reset-link', requireSameOriginJson, requireUser, (req, res) => {
+    const target = manageableTarget(req);
+    if (!target) return res.status(404).json({ error: 'not_found' });
+
+    const { token, expiresAt } = createResetToken(db, target.id, req.user.id);
+    const base = req.app.locals.publicOrigin || `${req.protocol}://${req.get('host')}`;
+    res.json({ url: resetUrl(base, token), expiresAt });
+  });
+
+  // Deletes the account with its sessions, activity and reset links. A
+  // deleted teacher's students stay, without a teacher, for an admin to
+  // reassign.
+  router.delete('/users/:id', requireSameOriginJson, requireRole('admin'), (req, res) => {
+    const target = manageableTarget(req);
+    if (!target) return res.status(404).json({ error: 'not_found' });
+    stmt.deleteUser.run(target.id);
     res.json({ ok: true });
   });
 

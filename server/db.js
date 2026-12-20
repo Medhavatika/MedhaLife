@@ -53,6 +53,20 @@ const MIGRATIONS = [
   CREATE INDEX activity_user_time ON activity(user_id, created_at);
   CREATE INDEX activity_time ON activity(created_at);
   `,
+
+  // 2. One-time password reset links, issued by a teacher or an admin.
+  //    Only a hash of each token is stored.
+  `
+  CREATE TABLE password_resets (
+    token_hash TEXT    PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    used_at    INTEGER
+  );
+  CREATE INDEX password_resets_user ON password_resets(user_id);
+  `,
 ];
 
 function migrate(db) {

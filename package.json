@@ -8,12 +8,15 @@
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
     "test": "node --disable-warning=ExperimentalWarning --test",
-    "make-admin": "node --disable-warning=ExperimentalWarning server/make-admin.js"
+    "make-admin": "node --disable-warning=ExperimentalWarning server/make-admin.js",
+    "reset-link": "node --disable-warning=ExperimentalWarning server/reset-link.js",
+    "backup": "node --disable-warning=ExperimentalWarning server/backup.js"
   },
   "engines": {
     "node": ">=22.13"
   },
   "dependencies": {
+    "compression": "^1.8.2",
     "express": "^5.1.0"
   }
 }

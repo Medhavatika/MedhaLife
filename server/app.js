@@ -2,18 +2,20 @@
 
 const path = require('node:path');
 const express = require('express');
+const compression = require('compression');
 const { createAuth } = require('./auth');
 const { listCourses, createCourseLinkHandler } = require('./courses');
 const { createActivityStore } = require('./activity');
 const { createDashboardRouter } = require('./dashboard');
+const { createMaintenance } = require('./maintenance');
 
 const SITE_ROOT = path.join(__dirname, '..');
 
 // Only these files and folders are served. The project root also holds the
 // server code, package files and the database, which must never be public.
-const PAGES = ['index.html', 'courses.html', 'login.html'];
+const PAGES = ['index.html', 'courses.html', 'login.html', 'reset-password.html'];
 const SIGNED_IN_PAGES = ['dashboard.html'];
-const ASSET_DIRS = ['css', 'js', 'assets'];
+const ASSET_DIRS = ['css', 'js'];
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -28,10 +30,33 @@ const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
 ].join('; ');
 
-function createApp({ db, secureCookies = false, trustProxy = false, rateLimits } = {}) {
+function createApp({
+  db,
+  secureCookies = false,
+  trustProxy = false,
+  publicOrigin = null,
+  logRequests = false,
+  activityRetentionDays = 365,
+  rateLimits,
+} = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
+  app.locals.publicOrigin = publicOrigin;
+
+  if (logRequests) {
+    // One line per request. Query strings are left out of the log.
+    app.use((req, res, next) => {
+      const start = process.hrtime.bigint();
+      res.on('finish', () => {
+        const ms = Number(process.hrtime.bigint() - start) / 1e6;
+        console.log(`${new Date().toISOString()} ${req.method} ${req.path} ${res.statusCode} ${ms.toFixed(1)}ms ${req.ip}`);
+      });
+      next();
+    });
+  }
+
+  app.use(compression());
 
   app.use((req, res, next) => {
     res.set({
@@ -40,11 +65,25 @@ function createApp({ db, secureCookies = false, trustProxy = false, rateLimits }
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Cross-Origin-Opener-Policy': 'same-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
     });
     if (secureCookies) {
-      res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      res.set('Strict-Transport-Security', 'max-age=31536000');
     }
     next();
+  });
+
+  // For load balancers and uptime monitors: 200 when the database answers.
+  const ping = db.prepare('SELECT 1 AS ok');
+  app.get('/healthz', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      ping.get();
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('Health check failed:', err);
+      res.status(503).json({ ok: false });
+    }
   });
 
   const activity = createActivityStore(db);
@@ -72,13 +111,16 @@ function createApp({ db, secureCookies = false, trustProxy = false, rateLimits }
       res.sendFile(path.join(SITE_ROOT, page));
     });
   }
+  // CSS and JS revalidate on every load (cheap, via ETag) so changes reach
+  // users at once; images rarely change and are cached for a week.
   for (const dir of ASSET_DIRS) {
     app.use(`/${dir}`, express.static(path.join(SITE_ROOT, dir), { index: false }));
   }
+  app.use('/assets', express.static(path.join(SITE_ROOT, 'assets'), { index: false, maxAge: '7d' }));
 
   app.use((req, res) => {
     if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });
-    res.status(404).type('text').send('Not found');
+    res.status(404).sendFile(path.join(SITE_ROOT, '404.html'));
   });
 
   // eslint-disable-next-line no-unused-vars
@@ -91,7 +133,7 @@ function createApp({ db, secureCookies = false, trustProxy = false, rateLimits }
     res.status(500).type('text').send('Server error');
   });
 
-  app.locals.pruneExpiredSessions = auth.pruneExpiredSessions;
+  app.locals.runMaintenance = createMaintenance(db, { activityRetentionDays });
   return app;
 }
 

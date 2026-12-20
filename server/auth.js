@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const { hashPassword, verifyPassword, getDummyHash } = require('./passwords');
 const { createRateLimiter } = require('./rate-limit');
+const { hashToken: hashResetToken } = require('./password-reset');
 
 const SESSION_COOKIE = 'msk_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -87,16 +88,21 @@ function requireRole(...roles) {
 // stops browsers sending the session on cross-site POSTs; this is a second
 // layer: a cross-origin page cannot send a JSON body without a CORS
 // preflight, which this server never approves.
+//
+// The site's own origin is recognised from the Host header, or from
+// PUBLIC_URL when a proxy rewrites Host before it reaches this server.
 function requireSameOriginJson(req, res, next) {
   const origin = req.get('origin');
   if (origin) {
-    let originHost = null;
+    let parsed = null;
     try {
-      originHost = new URL(origin).host;
+      parsed = new URL(origin);
     } catch {
       // Malformed Origin header: treat as cross-origin.
     }
-    if (originHost !== req.host) {
+    const sameHost = parsed && parsed.host === req.host;
+    const publicOrigin = req.app.locals.publicOrigin;
+    if (!sameHost && !(parsed && publicOrigin && parsed.origin === publicOrigin)) {
       return res.status(403).json({ error: 'forbidden_origin' });
     }
   }
@@ -111,8 +117,27 @@ function createAuth(db, { activity, secureCookies = false, limits = {} } = {}) {
   const loginIpLimiter = createRateLimiter(limitConfig.loginPerIp);
   const loginEmailLimiter = createRateLimiter(limitConfig.loginPerEmail);
   const signupIpLimiter = createRateLimiter(limitConfig.signupPerIp);
+  const resetIpLimiter = createRateLimiter(limitConfig.loginPerIp);
 
   const stmt = {
+    userPasswordHash: db.prepare('SELECT password_hash FROM users WHERE id = ?'),
+    setPassword: db.prepare('UPDATE users SET password_hash = ? WHERE id = ?'),
+    deleteUserSessions: db.prepare('DELETE FROM sessions WHERE user_id = ?'),
+    deleteOtherSessions: db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?'),
+    validReset: db.prepare(
+      'SELECT user_id FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'
+    ),
+    // Claims the token atomically, so two requests racing with the same
+    // link cannot both succeed.
+    claimReset: db.prepare(
+      'UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?'
+    ),
+    cancelResets: db.prepare('DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL'),
+    userById: db.prepare(`
+      SELECT u.id, u.name, u.email, u.role, u.status, u.teacher_id, t.name AS teacher_name
+      FROM users u LEFT JOIN users t ON t.id = u.teacher_id
+      WHERE u.id = ?
+    `),
     insertUser: db.prepare(`
       INSERT INTO users (name, email, password_hash, role, status, teacher_id, created_at)
       VALUES (?, ?, ?, ?, 'pending', ?, ?)
@@ -141,7 +166,6 @@ function createAuth(db, { activity, secureCookies = false, limits = {} } = {}) {
     `),
     extendSession: db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?'),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
-    deleteExpired: db.prepare('DELETE FROM sessions WHERE expires_at <= ?'),
   };
 
   const cookieOptions = {
@@ -284,11 +308,76 @@ function createAuth(db, { activity, secureCookies = false, limits = {} } = {}) {
     res.json({ user: req.user });
   });
 
-  function pruneExpiredSessions() {
-    stmt.deleteExpired.run(Date.now());
-  }
+  // Sets a new password from a one-time link issued by a teacher or admin.
+  // Every existing session for the account is ended, then the user is
+  // signed in here.
+  router.post('/reset-password', requireSameOriginJson, async (req, res) => {
+    const retryAfter = resetIpLimiter.consume(req.ip);
+    if (retryAfter) return tooManyRequests(res, retryAfter);
 
-  return { router, loadUser, pruneExpiredSessions };
+    const token = typeof req.body?.token === 'string' ? req.body.token : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({ error: 'weak_password' });
+    }
+
+    const tokenHash = hashResetToken(token);
+    if (!token || !stmt.validReset.get(tokenHash, Date.now())) {
+      return res.status(400).json({ error: 'invalid_token' });
+    }
+
+    const passwordHash = await hashPassword(password);
+    const now = Date.now();
+    let userId;
+    db.exec('BEGIN');
+    try {
+      const reset = stmt.validReset.get(tokenHash, now);
+      if (!reset || stmt.claimReset.run(now, tokenHash, now).changes !== 1) {
+        db.exec('ROLLBACK');
+        return res.status(400).json({ error: 'invalid_token' });
+      }
+      userId = reset.user_id;
+      stmt.setPassword.run(passwordHash, userId);
+      stmt.cancelResets.run(userId);
+      stmt.deleteUserSessions.run(userId);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+
+    activity.log(userId, 'login');
+    startSession(res, userId);
+    res.json({ user: publicUser(stmt.userById.get(userId)) });
+  });
+
+  // Signed-in users change their own password. Other devices are signed
+  // out; this one stays signed in.
+  router.post('/change-password', requireSameOriginJson, async (req, res) => {
+    if (!req.user) return res.status(401).json({ error: 'not_signed_in' });
+
+    const current = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+    const next = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    if (next.length < 8 || next.length > 128) return res.status(400).json({ error: 'weak_password' });
+
+    // Shares the sign-in limit, so a stolen session cannot be used to
+    // guess the current password quickly.
+    const retryAfter = loginEmailLimiter.consume(req.user.email);
+    if (retryAfter) return tooManyRequests(res, retryAfter);
+
+    const { password_hash: stored } = stmt.userPasswordHash.get(req.user.id);
+    if (!current || current.length > 128 || !(await verifyPassword(current, stored))) {
+      return res.status(400).json({ error: 'wrong_password' });
+    }
+
+    stmt.setPassword.run(await hashPassword(next), req.user.id);
+    stmt.deleteOtherSessions.run(req.user.id, req.sessionTokenHash);
+    stmt.cancelResets.run(req.user.id);
+    loginEmailLimiter.reset(req.user.email);
+    res.json({ ok: true });
+  });
+
+  return { router, loadUser };
 }
 
 module.exports = {

@@ -244,6 +244,50 @@
   transform: none;
 }
 
+.auth-forgot {
+  display: grid;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.auth-link {
+  justify-self: end;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+.not-found {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+
+.not-found h1 {
+  font-size: clamp(1.6rem, 5vw, 2rem);
+}
+
+.not-found-page {
+  min-height: 100vh; /* this page has no navbar or footer */
+}
+
+.not-found-logo {
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.not-found-logo img {
+  height: 58px;
+}
+
+.not-found-text {
+  color: var(--text-secondary);
+}
+
 .auth-switch {
   text-align: center;
   font-size: 0.9rem;

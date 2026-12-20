@@ -706,3 +706,84 @@
     white-space: normal;
   }
 }
+
+/* Show more under long tables */
+.dash-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.dash-pager[hidden],
+.dash-pager .dash-btn[hidden] {
+  display: none;
+}
+
+.dash-pager-count {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Reset link pop-up */
+.dash-dialog-text {
+  margin-bottom: 14px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.dash-link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.dash-link-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.85rem;
+  background: var(--bg);
+}
+
+.dash-link-input:focus {
+  outline: none;
+  border-color: var(--teal);
+}
+
+/* Account */
+.account-form {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+
+.account-form h3 {
+  font-size: 1rem;
+}
+
+.account-form .btn {
+  justify-self: start;
+}
+
+.dash-success {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.dash-success[hidden] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .dash-link-row {
+    flex-direction: column;
+  }
+}
